@@ -1,38 +1,30 @@
-import { getFirebaseAuthToken } from "@/utils/firebaseSession";
-import { careerCompassMockAdapter } from "@/utils/careerCompassMock";
 import axios, { AxiosError, AxiosInstance, AxiosResponse, InternalAxiosRequestConfig } from "axios";
+import { getAccessToken } from "@/utils/edviaAuthClient";
 
-// Career Compass API. Same Firebase ID token as utils/axiosInstance.ts (main Edvia API).
-// Defaults to /api/v1 on this site, which next.config.ts proxies to COMPASS_URL.
-const apiHost = process.env.NEXT_PUBLIC_COMPASS_API_HOST || "";
+// Career Compass Go backend API (psychometric-test-backend).
+// Defaults to /api/v1 on this site, which next.config.ts rewrites to COMPASS_URL.
+// Set NEXT_PUBLIC_COMPASS_API_HOST to call a deployed backend directly.
+export const COMPASS_API_HOST = (process.env.NEXT_PUBLIC_COMPASS_API_HOST || "").replace(/\/$/, "");
 const defaultApiVersion = "v1";
 
-// The Career Compass backend is not ready yet: answer every call with dummy data
-// (utils/careerCompassMock.ts) unless NEXT_PUBLIC_COMPASS_USE_MOCK=false.
-export const USE_CAREER_COMPASS_MOCK = process.env.NEXT_PUBLIC_COMPASS_USE_MOCK !== "false";
+type RetryableConfig = InternalAxiosRequestConfig & { _retriedAfter401?: boolean };
 
 const careerCompassAxiosInstance: AxiosInstance = axios.create({
-	baseURL: `${apiHost}/api/${defaultApiVersion}`,
-	...(USE_CAREER_COMPASS_MOCK ? { adapter: careerCompassMockAdapter } : {}),
+	baseURL: `${COMPASS_API_HOST}/api/${defaultApiVersion}`,
 });
 
 // ─── Request Interceptor ──────────────────────────────────────────────────────
 
 careerCompassAxiosInstance.interceptors.request.use(
 	async (config: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> => {
-		try {
-			const token = USE_CAREER_COMPASS_MOCK ? null : await getFirebaseAuthToken();
-
-			if (token) {
-				config.headers.Authorization = `Bearer ${token}`;
-			}
-			config.headers["Content-Type"] = "application/json";
-
-			return config;
-		} catch (error) {
-			console.error("Error getting auth token:", error);
-			return Promise.reject(error);
+		const token = await getAccessToken();
+		if (token) {
+			config.headers.Authorization = `Bearer ${token}`;
 		}
+		if (!config.headers["Content-Type"]) {
+			config.headers["Content-Type"] = "application/json";
+		}
+		return config;
 	},
 	(error: AxiosError) => Promise.reject(error),
 );
@@ -41,12 +33,30 @@ careerCompassAxiosInstance.interceptors.request.use(
 
 careerCompassAxiosInstance.interceptors.response.use(
 	(response: AxiosResponse): AxiosResponse => response,
-	(error: AxiosError) => Promise.reject(error),
+	async (error: AxiosError) => {
+		const original = error.config as RetryableConfig | undefined;
+		if (error.response?.status === 401 && original && !original._retriedAfter401) {
+			original._retriedAfter401 = true;
+			const freshToken = await getAccessToken({ forceRefresh: true });
+			if (freshToken) {
+				original.headers.Authorization = `Bearer ${freshToken}`;
+				return careerCompassAxiosInstance(original);
+			}
+		}
+		return Promise.reject(error);
+	},
 );
 
 // ─── Errors ───────────────────────────────────────────────────────────────────
 
 export type CareerCompassError = { status: number; message: string; code?: string };
+
+/** Resolves relative API URLs (e.g. printable report links) against COMPASS_API_HOST when configured. */
+export const resolveCompassUrl = (pathOrUrl: string): string => {
+	if (!pathOrUrl) return pathOrUrl;
+	if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
+	return COMPASS_API_HOST ? `${COMPASS_API_HOST}${pathOrUrl}` : pathOrUrl;
+};
 
 /** The API's { error: { message, code } } body, for rejectWithValue. */
 export const getCareerCompassError = (error: unknown): CareerCompassError => {

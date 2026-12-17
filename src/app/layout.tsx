@@ -14,8 +14,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 import CommonNavbar from "@/components/common/CommonNavbar";
 import CommonFooter from "@/components/common/CommonFooter";
 import { PublicFrame } from "@/components/common/PublicFrame";
+import CareerCompassShell from "@/components/career-compass/CareerCompassShell";
 import GlobalAuthModal from "@/components/auth/GlobalAuthModal";
-import CareerCompassBackBar from "@/components/career-compass/CareerCompassBackBar";
 import CareerCompassSessionSync from "@/components/career-compass/CareerCompassSessionSync";
 import HashRedirect from "@/components/career-compass/HashRedirect";
 import { AuthStateProvider } from "@/hook/AuthStateProvider";
@@ -64,8 +64,9 @@ export default function RootLayout({
 						<CommonNavbar spacer />
 						<AuthProvider>
 							<PublicFrame>
-								<CareerCompassBackBar />
-								<main className="min-h-[60vh]">{children}</main>
+								<main className="min-h-[60vh]">
+									<CareerCompassShell>{children}</CareerCompassShell>
+								</main>
 								<div className="border-t border-[#0B102014]">
 									<CommonFooter />
 								</div>

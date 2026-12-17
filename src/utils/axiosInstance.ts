@@ -106,8 +106,7 @@
 
 // export default axiosInstance;
 
-import { auth } from "@/firebase/firebase";
-import { getFirebaseAuthToken } from "@/utils/firebaseSession";
+import { getAccessToken, getCurrentSession } from "@/utils/edviaAuthClient";
 import { getSessionId } from "@/utils/sessionTracker";
 import axios, { AxiosInstance, AxiosResponse, AxiosError } from "axios";
 
@@ -191,7 +190,7 @@ axiosInstance.interceptors.request.use(
         }
       }
 
-      const token = await getFirebaseAuthToken();
+      const token = await getAccessToken();
 
       if (!config.headers) {
         config.headers = {} as import("axios").AxiosRequestHeaders;
@@ -254,7 +253,7 @@ axiosInstance.interceptors.response.use(
       originalRequest._retryWithFreshToken = true;
 
       try {
-        const freshToken = await getFirebaseAuthToken({ forceRefresh: true });
+        const freshToken = await getAccessToken({ forceRefresh: true });
 
         if (freshToken) {
           if (!originalRequest.headers) {
@@ -275,8 +274,7 @@ axiosInstance.interceptors.response.use(
       );
       if (
         typeof window !== "undefined" &&
-        auth.currentUser &&
-        !auth.currentUser.isAnonymous
+        getCurrentSession().user
       ) {
         window.location.href = "/?auth=true";
       }

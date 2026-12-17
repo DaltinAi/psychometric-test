@@ -60,6 +60,9 @@ const programsSlice = createSlice({
 			})
 			.addCase(getMyProgramMatch.fulfilled, (state, action) => {
 				state.myMatch = action.payload;
+			})
+			.addCase(getMyProgramMatch.rejected, (state) => {
+				state.myMatch = null;
 			});
 	},
 });

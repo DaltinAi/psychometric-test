@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import SlideUpModal from "@/components/common/SlideUpModal";
 import useToastNotification from "@/hook/useToastNotification";
 import { redeemSchoolCode } from "@/store/feature/career-compass/profile/profileApi";
 import { useAppDispatch } from "@/store/hooks";
@@ -26,13 +27,8 @@ const RedeemModal = ({ onClose, onDone }: { onClose: () => void; onDone: () => v
 	};
 
 	return (
-		<div
-			className="fixed inset-0 z-[80] flex items-end justify-center bg-[#0B1020]/50 md:items-center"
-			onClick={onClose}>
-			<form
-				onSubmit={handleSubmit}
-				onClick={(event) => event.stopPropagation()}
-				className="w-full max-w-[480px] rounded-t-[12px] bg-white p-6 md:rounded-[12px]">
+		<SlideUpModal onClose={onClose}>
+			<form onSubmit={handleSubmit}>
 				<p className="text-[20px] font-semibold text-[#0B1020]">School code</p>
 				<p className="mt-1 text-[14px] text-[#5B6275]">A school code makes the full exam free.</p>
 				<input
@@ -56,7 +52,7 @@ const RedeemModal = ({ onClose, onDone }: { onClose: () => void; onDone: () => v
 					Cancel
 				</button>
 			</form>
-		</div>
+		</SlideUpModal>
 	);
 };
 

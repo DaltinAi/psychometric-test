@@ -1,23 +1,41 @@
 "use client";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import {
+	ArrowRight,
+	CheckCircle2,
+	Clock,
+	Compass,
+	Download,
+	Flame,
+	GraduationCap,
+	KeyRound,
+	Play,
+	Sparkles,
+	Trash2,
+	Trophy,
+} from "lucide-react";
 import Loading from "@/components/common/Loading";
+import SlideUpModal from "@/components/common/SlideUpModal";
 import CareerCompassTabs from "@/components/career-compass/CareerCompassTabs";
+import ProfileSetupModal from "@/components/career-compass/ProfileSetupModal";
 import RedeemModal from "@/components/career-compass/RedeemModal";
+import useErrorToast from "@/hook/useErrorToast";
 import { useQuery } from "@/hook/useQuery";
 import useToastNotification from "@/hook/useToastNotification";
 import { createAttempt, getAttempts, getExamOverview } from "@/store/feature/career-compass/exam/examApi";
 import { deleteAccount, exportMyData, getMe, getToday } from "@/store/feature/career-compass/profile/profileApi";
-import useErrorToast from "@/hook/useErrorToast";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import type { Loose } from "@/store/types/careerCompassTypes";
 import { download } from "@/utils/download";
 
 const primaryButton =
-	"inline-flex items-center justify-center gap-2 rounded-[4px] bg-[linear-gradient(135deg,#5240B4_0%,#1464D0_100%)] px-5 py-[11px] text-[14px] font-semibold text-white shadow-[0_12px_30px_0_#1776F040] transition-opacity duration-200 hover:opacity-90 disabled:opacity-50";
+	"inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50";
 const outlineButton =
-	"inline-flex items-center justify-center gap-2 rounded-[4px] border border-[#868FA2] bg-white px-5 py-[10px] text-[14px] font-medium text-[#0B1020] transition hover:bg-[#F7F9FD] disabled:opacity-50";
-const card = "my-4 rounded-[8px] border border-[#0B1020]/[0.08] bg-white p-5";
+	"inline-flex items-center justify-center gap-2 rounded-lg border border-[#0B1020]/15 bg-white px-4 py-2.5 text-sm font-medium text-[#0B1020] transition hover:bg-slate-50 disabled:opacity-50";
 
 export default function CareerCompassHome() {
 	const router = useRouter();
@@ -33,17 +51,20 @@ export default function CareerCompassHome() {
 	const autoStarted = useRef(false);
 
 	useEffect(() => {
-		dispatch(getAttempts());
-		dispatch(getToday());
 		if (!overview) dispatch(getExamOverview());
 	}, [dispatch, overview]);
 
-	// First visit: set up the profile. Under-18s without consent: consent page.
+	// First visit: set up the profile via modal; under-18s without consent go to consent page.
 	const consentOk = me ? ["granted", "not_required"].includes(me.student.consentStatus) : null;
 	useEffect(() => {
-		if (profileMissing) router.replace("/register" + (query?.sample ? "?sample=1" : ""));
-		else if (consentOk === false) router.replace("/consent");
-	}, [profileMissing, consentOk, query, router]);
+		if (consentOk === false) router.replace("/consent");
+	}, [consentOk, router]);
+
+	useEffect(() => {
+		if (!me || !consentOk) return;
+		dispatch(getAttempts());
+		dispatch(getToday());
+	}, [dispatch, me, consentOk]);
 
 	const start = async (kind: string) => {
 		setStarting(kind);
@@ -71,92 +92,281 @@ export default function CareerCompassHome() {
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ready, query]);
 
-	// Errors are shown as a toast (useErrorToast); the Back bar stays on screen.
+	// Errors are shown as a toast (useErrorToast).
 	if (error) return null;
+	if (profileMissing) {
+		return (
+			<div className="mx-auto w-full max-w-[920px] px-5 py-12">
+				<ProfileSetupModal sample={!!query?.sample} onClose={() => router.push("/")} />
+			</div>
+		);
+	}
 	if (!ready || !me || !overview || !today) return <Loading />;
 
 	const student = me.student;
 	const form = overview.forms[student.stream];
+	const streamName = overview.streams.find((s) => s.id === student.stream)?.name ?? student.stream;
 	const hasFull = doneAttempts.some((a) => a.kind === "full");
 	const sampleOnly = student.entitlement.plan === "sample_only";
+	const firstName = student.name.split(" ")[0];
+
+	const doneSittingsCount = openAttempt
+		? openAttempt.sittings.filter((s) => s.status === "done").length
+		: 0;
+	const totalSittingsCount = openAttempt ? openAttempt.sittings.length : form.full.sittings.length;
+	const sittingPct = openAttempt
+		? Math.max(8, Math.round((doneSittingsCount / Math.max(1, totalSittingsCount)) * 100))
+		: 0;
 
 	return (
 		<>
 			<CareerCompassTabs active="home" />
-			<div className="mx-auto w-full max-w-[760px] px-5 pt-8 pb-24 md:pb-16">
-				<h1 className="text-[28px] font-bold text-[#0B1020] md:text-[34px]">Hi {student.name.split(" ")[0]} 👋</h1>
-				<p className="mt-1 text-[15px] text-[#5B6275]">
-					Class {student.classLevel} · {overview.streams.find((s) => s.id === student.stream)?.name}
-					{student.entitlement.plan === "school" ? " · School access" : ""}
-				</p>
-
-				{openAttempt ? (
-					<div className={card}>
-						<p className="text-[16px] font-semibold text-[#0B1020]">Continue your {openAttempt.kind} exam</p>
-						<p className="mt-1 mb-4 text-[15px] text-[#5B6275]">Your answers are saved. Pick up where you stopped.</p>
-						<Link href={`/exam/${openAttempt.id}`} className={primaryButton}>
-							Continue
-						</Link>
-					</div>
-				) : (
-					<div className={card}>
-						<p className="text-[16px] font-semibold text-[#0B1020]">
-							{hasFull ? "Your report is ready" : "Take the Career Compass exam"}
-						</p>
-						<p className="mt-1 text-[15px] text-[#5B6275]">
-							{hasFull
-								? "See your best-fit programs and your improvement plan."
-								: `${form.full.items} questions in ${form.full.sittings.length} sittings. No right or wrong answers in the first part.`}
-						</p>
-						<div className="mt-4 flex flex-wrap gap-3">
-							{hasFull ? (
-								<Link href="/report" className={primaryButton}>
-									Open my report
-								</Link>
-							) : (
-								<button type="button" disabled={!!starting} onClick={() => start("full")} className={primaryButton}>
-									{starting === "full" ? "Starting..." : `Start full exam (${form.full.minutes} min)`}
-								</button>
+			<div className="mx-auto w-full max-w-[920px] px-5 pt-7 pb-24 md:pb-16">
+				{/* ─── Greeting Header ─────────────────────────────────────────────── */}
+				<motion.div
+					initial={{ opacity: 0, y: 10 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: 0.35 }}
+					className="flex flex-wrap items-center justify-between gap-4">
+					<div>
+						<h1 className="text-[26px] font-bold tracking-tight text-blue-950 sm:text-[32px]">
+							Hey {firstName} 👋
+						</h1>
+						<div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-medium text-[#5B6275]">
+							<span className="rounded-full bg-blue-50 px-2.5 py-1 font-semibold text-blue-700">
+								Class {student.classLevel}
+							</span>
+							<span className="rounded-full bg-slate-100 px-2.5 py-1 text-[#0B1020]">{streamName}</span>
+							{student.entitlement.plan === "school" && (
+								<span className="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
+									School Access
+								</span>
 							)}
-							<button type="button" disabled={!!starting} onClick={() => start("sample")} className={outlineButton}>
-								{starting === "sample" ? "Starting..." : `Sample test (${form.sample.minutes} min)`}
-							</button>
 						</div>
 					</div>
-				)}
 
+					{doneAttempts.length > 0 && (
+						<Link
+							href="/today"
+							className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50/80 px-3.5 py-1.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100/80">
+							<Flame className="h-4 w-4 text-amber-500" />
+							<span>{today.streak.current}-day streak</span>
+						</Link>
+					)}
+				</motion.div>
+
+				{/* ─── Primary Exam Card ───────────────────────────────────────────── */}
+				<motion.div
+					initial={{ opacity: 0, y: 14 }}
+					animate={{ opacity: 1, y: 0 }}
+					transition={{ duration: 0.4, delay: 0.06 }}
+					className="mt-6 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/70 via-white to-white p-6 shadow-xs">
+					{openAttempt ? (
+						<div>
+							<div className="flex flex-wrap items-center justify-between gap-2">
+								<span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+									<Clock className="h-3.5 w-3.5" />
+									In progress · {openAttempt.kind === "full" ? "Full exam" : "Sample test"}
+								</span>
+								<span className="text-xs font-semibold text-[#5B6275]">
+									{doneSittingsCount} of {totalSittingsCount} sittings done
+								</span>
+							</div>
+
+							<h2 className="mt-3 text-[20px] font-bold text-[#0B1020] sm:text-[22px]">
+								Pick up right where you left off
+							</h2>
+							<p className="mt-1 text-sm text-[#5B6275]">
+								Your previous answers are safely saved. Finish the remaining sittings to unlock your report.
+							</p>
+
+							<div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+								<motion.div
+									className="h-full rounded-full bg-blue-600"
+									initial={{ width: 0 }}
+									animate={{ width: `${sittingPct}%` }}
+									transition={{ duration: 0.5 }}
+								/>
+							</div>
+
+							<div className="mt-4 flex flex-wrap gap-2">
+								{openAttempt.sittings.map((s) => (
+									<span
+										key={s.id}
+										className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium ${
+											s.status === "done"
+												? "border-emerald-200 bg-emerald-50 text-emerald-700"
+												: s.status === "active"
+													? "border-blue-200 bg-blue-50 text-blue-700"
+													: "border-slate-200 bg-white text-[#5B6275]"
+										}`}>
+										{s.status === "done" && <CheckCircle2 className="h-3.5 w-3.5" />}
+										{s.id}. {s.name}
+									</span>
+								))}
+							</div>
+
+							<div className="mt-5">
+								<Link href={`/exam/${openAttempt.id}`} className={primaryButton}>
+									<Play className="h-4 w-4" />
+									Continue exam
+								</Link>
+							</div>
+						</div>
+					) : hasFull ? (
+						<div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+							<div>
+								<span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
+									<CheckCircle2 className="h-3.5 w-3.5" />
+									Assessment Complete
+								</span>
+								<h2 className="mt-3 text-[20px] font-bold text-[#0B1020] sm:text-[22px]">
+									Your career fit report is ready
+								</h2>
+								<p className="mt-1 text-sm text-[#5B6275]">
+									Explore your top-matched college degrees, strengths, and daily skill plan.
+								</p>
+							</div>
+							<div className="flex flex-wrap gap-2.5">
+								<Link href="/report" className={primaryButton}>
+									<Compass className="h-4 w-4" />
+									Open my report
+								</Link>
+								<Link href="/programs" className={outlineButton}>
+									<GraduationCap className="h-4 w-4" />
+									Programs
+								</Link>
+							</div>
+						</div>
+					) : (
+						<div>
+							<span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-800">
+								<Sparkles className="h-3.5 w-3.5" />
+								Step 1 · Take your assessment
+							</span>
+							<h2 className="mt-3 text-[20px] font-bold text-[#0B1020] sm:text-[24px]">
+								Ready to discover your best-fit courses?
+							</h2>
+							<p className="mt-1.5 max-w-[600px] text-sm leading-[22px] text-[#5B6275]">
+								{form.full.items} questions across {form.full.sittings.length} short sittings. Part 1 has no timer and no
+								right or wrong answers.
+							</p>
+
+							<div className="mt-5 flex flex-wrap gap-3">
+								<motion.button
+									type="button"
+									whileTap={{ scale: 0.98 }}
+									disabled={!!starting}
+									onClick={() => start("full")}
+									className={primaryButton}>
+									{starting === "full" ? "Starting..." : `Start full exam (${form.full.minutes} min)`}
+									<ArrowRight className="h-4 w-4" />
+								</motion.button>
+								<motion.button
+									type="button"
+									whileTap={{ scale: 0.98 }}
+									disabled={!!starting}
+									onClick={() => start("sample")}
+									className={outlineButton}>
+									{starting === "sample" ? "Starting..." : `Try sample test (${form.sample.minutes} min)`}
+								</motion.button>
+							</div>
+
+							<div className="mt-6 grid gap-2.5 border-t border-blue-100 pt-5 sm:grid-cols-3">
+								{[
+									["1. Complete the exam", "Pause & resume anytime"],
+									["2. Unlock your report", "Ranked degrees & fit %"],
+									["3. Build your streak", "5 min/day skill boost"],
+								].map(([title, sub]) => (
+									<div key={title} className="rounded-lg bg-white/80 p-3 text-xs">
+										<p className="font-semibold text-[#0B1020]">{title}</p>
+										<p className="mt-0.5 text-[#5B6275]">{sub}</p>
+									</div>
+								))}
+							</div>
+						</div>
+					)}
+				</motion.div>
+
+				{/* ─── School Code Banner ──────────────────────────────────────────── */}
 				{sampleOnly && (
-					<div className="my-4 rounded-[8px] bg-[#FFF7E6] px-4 py-3 text-[14px] text-[#6B4700]">
-						The full exam needs a school code.{" "}
+					<motion.div
+						initial={{ opacity: 0, y: 10 }}
+						animate={{ opacity: 1, y: 0 }}
+						className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-[#FFF7E6] px-4 py-3.5 text-sm text-[#6B4700]">
+						<span className="inline-flex items-center gap-2">
+							<KeyRound className="h-4 w-4 shrink-0" />
+							Have a school access code? Enter it to unlock the full exam for free.
+						</span>
 						<button
 							type="button"
 							onClick={() => setShowRedeem(true)}
-							className="font-semibold text-[#1776F0] underline">
+							className="font-semibold text-blue-700 hover:underline">
 							Enter code
 						</button>
-					</div>
+					</motion.div>
 				)}
 
+				{/* ─── Post-Test Streak & Daily Plan ──────────────────────────────── */}
 				{doneAttempts.length > 0 && (
-					<div className={`${card} flex flex-wrap items-center justify-between gap-4`}>
-						<div className="flex items-center gap-3">
-							<div className="text-[34px]">{today.streak.current ? "🔥" : "✨"}</div>
+					<motion.div
+						initial={{ opacity: 0, y: 14 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ duration: 0.4, delay: 0.12 }}
+						className="mt-5 grid gap-4 md:grid-cols-[1.2fr_1fr]">
+						<div className="rounded-2xl border border-[#0B1020]/[0.08] bg-white p-5">
+							<div className="flex items-center justify-between">
+								<div className="flex items-center gap-3">
+									<div className="flex size-12 items-center justify-center rounded-xl bg-amber-50 text-2xl">
+										{today.streak.current ? "🔥" : "✨"}
+									</div>
+									<div>
+										<p className="text-lg font-bold text-[#0B1020]">{today.streak.current}-day streak</p>
+										<p className="text-xs text-[#5B6275]">
+											Best: {today.streak.longest} · Total days: {today.streak.totalDaysDone}
+										</p>
+									</div>
+								</div>
+								<Link href="/today" className={primaryButton}>
+									{today.cards.length ? "Do today's 5 min" : "Start a plan"}
+								</Link>
+							</div>
+
+							{today.streak.badges?.length > 0 && (
+								<div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+									{today.streak.badges.map((badge: Loose) => (
+										<span
+											key={badge.id ?? badge.label}
+											className="inline-flex items-center gap-1 rounded-md bg-[#FFF3D6] px-2.5 py-1 text-xs font-semibold text-[#7A5200]">
+											<Trophy className="h-3 w-3" />
+											{badge.label}
+										</span>
+									))}
+								</div>
+							)}
+						</div>
+
+						<div className="flex flex-col justify-between rounded-2xl border border-[#0B1020]/[0.08] bg-white p-5">
 							<div>
-								<p className="font-semibold text-[#0B1020]">{today.streak.current}-day streak</p>
-								<p className="text-[13px] text-[#5B6275]">
-									Best: {today.streak.longest} · Total days: {today.streak.totalDaysDone}
-								</p>
+								<p className="text-sm font-semibold text-[#0B1020]">Quick Links</p>
+								<p className="mt-1 text-xs text-[#5B6275]">Jump straight to your results or improvement courses.</p>
+							</div>
+							<div className="mt-4 grid grid-cols-2 gap-2">
+								<Link href="/report" className={outlineButton}>
+									View Report
+								</Link>
+								<Link href="/learn" className={outlineButton}>
+									Improve
+								</Link>
 							</div>
 						</div>
-						<Link href="/today" className={primaryButton}>
-							{today.cards.length ? "Do today's 5 minutes" : "Start a plan"}
-						</Link>
-					</div>
+					</motion.div>
 				)}
 
-				<div className={card}>
-					<p className="text-[16px] font-semibold text-[#0B1020]">Settings</p>
-					<div className="mt-3 flex flex-wrap gap-3">
+				{/* ─── Account & Data Settings ────────────────────────────────────── */}
+				<div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#0B1020]/[0.08] bg-white px-5 py-4">
+					<p className="text-sm font-semibold text-[#0B1020]">Your data &amp; privacy</p>
+					<div className="flex flex-wrap gap-2.5">
 						<button
 							type="button"
 							className={outlineButton}
@@ -164,10 +374,15 @@ export default function CareerCompassHome() {
 								const data = await dispatch(exportMyData()).unwrap();
 								download(JSON.stringify(data, null, 2), "application/json", "my-career-compass-data.json");
 							}}>
+							<Download className="h-4 w-4" />
 							Download my data
 						</button>
-						<button type="button" className={outlineButton} onClick={() => setShowDelete(true)}>
-							Delete my Career Compass data
+						<button
+							type="button"
+							onClick={() => setShowDelete(true)}
+							className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50">
+							<Trash2 className="h-4 w-4" />
+							Delete data
 						</button>
 					</div>
 				</div>
@@ -184,39 +399,33 @@ export default function CareerCompassHome() {
 			)}
 
 			{showDelete && (
-				<div
-					className="fixed inset-0 z-[80] flex items-end justify-center bg-[#0B1020]/50 md:items-center"
-					onClick={() => setShowDelete(false)}>
-					<div
-						className="w-full max-w-[480px] rounded-t-[12px] bg-white p-6 md:rounded-[12px]"
-						onClick={(e) => e.stopPropagation()}>
-						<p className="text-[20px] font-semibold text-[#0B1020]">Delete my Career Compass data</p>
-						<p className="mt-2 text-[15px] text-[#5B6275]">
-							This permanently removes your Career Compass profile, answers, report and course progress. Your Edvia
-							account stays.
-						</p>
-						<button
-							type="button"
-							className="mt-5 flex w-full items-center justify-center rounded-[4px] bg-[#C93A3A] px-5 py-[11px] text-[14px] font-semibold text-white hover:opacity-90"
-							onClick={async () => {
-								try {
-									await dispatch(deleteAccount()).unwrap();
-									router.replace("/");
-									dispatch(getMe());
-								} catch (err) {
-									showToast((err as { message?: string }).message ?? "Could not delete.", "error");
-								}
-							}}>
-							Delete everything
-						</button>
-						<button
-							type="button"
-							onClick={() => setShowDelete(false)}
-							className="mt-3 w-full py-2 text-[15px] font-medium text-[#0B1020]">
-							Cancel
-						</button>
-					</div>
-				</div>
+				<SlideUpModal onClose={() => setShowDelete(false)}>
+					<p className="text-[20px] font-semibold text-[#0B1020]">Delete my Career Compass data</p>
+					<p className="mt-2 text-[15px] text-[#5B6275]">
+						This permanently removes your Career Compass profile, answers, report and course progress. Your Edvia
+						account stays.
+					</p>
+					<button
+						type="button"
+						className="mt-5 flex w-full items-center justify-center rounded-lg bg-[#C93A3A] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90"
+						onClick={async () => {
+							try {
+								await dispatch(deleteAccount()).unwrap();
+								router.replace("/");
+								dispatch(getMe());
+							} catch (err) {
+								showToast((err as { message?: string }).message ?? "Could not delete.", "error");
+							}
+						}}>
+						Delete everything
+					</button>
+					<button
+						type="button"
+						onClick={() => setShowDelete(false)}
+						className="mt-3 w-full py-2 text-[15px] font-medium text-[#0B1020]">
+						Cancel
+					</button>
+				</SlideUpModal>
 			)}
 		</>
 	);

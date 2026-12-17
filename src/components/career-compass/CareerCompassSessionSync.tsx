@@ -5,7 +5,7 @@ import { resetCareerCompass } from "@/store/feature/career-compass/profile/profi
 import { getMe } from "@/store/feature/career-compass/profile/profileApi";
 import { useAppDispatch } from "@/store/hooks";
 
-// When the Firebase user changes (sign in, sign out, switch account), clear Career Compass
+// When the edvia-auth-service user changes (sign in, sign out, switch account), clear Career Compass
 // data and load the new user's Career Compass profile.
 export default function CareerCompassSessionSync() {
 	const dispatch = useAppDispatch();

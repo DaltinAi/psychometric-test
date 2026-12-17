@@ -11,17 +11,18 @@ import { usePathname } from "next/navigation";
 
 const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 	const pathName = usePathname();
-	// Career Compass pages that need a signed-in (non-anonymous) Edvia user.
-	// /exam and /report are open so anonymous students can take the sample test and view its report.
+	// Career Compass pages that require a signed-in edvia-auth-service user.
+	// Landing (/), program catalog (/programs, /program/[id]), and guardian consent links (/guardian/[token]) stay public.
 	const protectedRoutes = [
 		"/home",
 		"/register",
 		"/consent",
+		"/exam",
+		"/report",
 		"/today",
 		"/learn",
 		"/course",
 		"/day",
-		"/school",
 		"/counsellor",
 	];
 	const { isAnonymous, loading } = useAuth();

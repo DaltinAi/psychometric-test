@@ -1,7 +1,10 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { AlertCircle, ArrowRight, Flame, Printer, Sparkles, Trophy } from "lucide-react";
 import Loading from "@/components/common/Loading";
+import SlideUpModal from "@/components/common/SlideUpModal";
 import CareerCompassTabs from "@/components/career-compass/CareerCompassTabs";
 import InterestRadar from "@/components/career-compass/InterestRadar";
 import { useAuth } from "@/hook/useAuth";
@@ -12,6 +15,7 @@ import { openAuthModal } from "@/store/feature/common/commonSlice";
 import useErrorToast from "@/hook/useErrorToast";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import type { Loose } from "@/store/types/careerCompassTypes";
+import { resolveCompassUrl } from "@/utils/careerCompassAxiosInstance";
 
 type Section = "programs" | "you" | "medical" | "improve";
 const SECTION_NAMES: Record<Section, string> = {
@@ -22,18 +26,20 @@ const SECTION_NAMES: Record<Section, string> = {
 };
 const LIGHT: Record<string, string> = { green: "#1a9b55", amber: "#d98a00", red: "#c93a3a", grey: "#8a94a6" };
 
-const card = "my-4 rounded-[8px] border border-[#0B1020]/[0.08] bg-white p-5";
+const card = "my-4 rounded-xl border border-[#0B1020]/[0.08] bg-white p-5 sm:p-6";
 const primaryButton =
-	"inline-flex items-center justify-center gap-2 rounded-[4px] bg-[linear-gradient(135deg,#5240B4_0%,#1464D0_100%)] px-4 py-[9px] text-[14px] font-semibold text-white shadow-[0_12px_30px_0_#1776F040] transition-opacity duration-200 hover:opacity-90 disabled:opacity-50";
+	"inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-blue-700 disabled:opacity-50";
 const outlineButton =
-	"inline-flex items-center justify-center gap-2 rounded-[4px] border border-[#868FA2] bg-white px-4 py-[8px] text-[14px] font-medium text-[#0B1020] transition hover:bg-[#F7F9FD]";
-const note = "my-3 rounded-[8px] bg-[#FFF7E6] px-4 py-3 text-[14px] text-[#6B4700]";
+	"inline-flex items-center justify-center gap-2 rounded-lg border border-[#0B1020]/15 bg-white px-4 py-2 text-sm font-medium text-[#0B1020] transition hover:bg-slate-50";
+const note = "my-3 flex items-start gap-2 rounded-lg border border-amber-200/70 bg-[#FFF9EB] px-4 py-3 text-sm text-[#6B4700]";
 
 const ProgressBar = ({ pct }: { pct: number }) => (
-	<div className="h-2 overflow-hidden rounded-full bg-[#E8EEF7]">
-		<div
-			className="h-full rounded-full bg-[linear-gradient(135deg,#5240B4_0%,#1464D0_100%)]"
-			style={{ width: `${Math.max(2, Math.min(100, pct))}%` }}
+	<div className="h-2 overflow-hidden rounded-full bg-slate-100">
+		<motion.div
+			className="h-full rounded-full bg-blue-600"
+			initial={{ width: 0 }}
+			animate={{ width: `${Math.max(2, Math.min(100, pct))}%` }}
+			transition={{ duration: 0.5 }}
 		/>
 	</div>
 );
@@ -80,7 +86,7 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 	const openPrintView = async () => {
 		try {
 			const link = await dispatch(getReportLink(data.attemptId)).unwrap();
-			window.open(link.url, "_blank");
+			window.open(resolveCompassUrl(link.url), "_blank");
 		} catch (err) {
 			showToast((err as { message?: string }).message ?? "Could not open the print view.", "error");
 		}
@@ -89,22 +95,37 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 	return (
 		<>
 			{!isAnonymous && <CareerCompassTabs active="report" />}
-			<div className="mx-auto w-full max-w-[760px] px-5 pt-8 pb-24 md:pb-16">
-				<h1 className="text-[28px] font-bold text-[#0B1020] md:text-[34px]">Your career report</h1>
-				<p className="mt-1 text-[15px] text-[#5B6275]">{report.headline}</p>
+			<div className="mx-auto w-full max-w-[920px] px-5 pt-6 pb-24 md:pb-16">
+				<div className="flex flex-wrap items-start justify-between gap-4">
+					<div>
+						<h1 className="text-[26px] font-bold tracking-tight text-blue-950 md:text-[32px]">Your career report</h1>
+						<p className="mt-1 max-w-[660px] text-[15px] leading-[24px] text-[#475569]">{report.headline}</p>
+					</div>
+					{report.hollandCode && (
+						<span className="inline-flex items-center rounded-full bg-blue-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-blue-700">
+							Interest Code: {report.hollandCode}
+						</span>
+					)}
+				</div>
+
 				{(data.kind === "sample" || report.kind === "sample") && (
-					<p className={note}>
-						This is a preview from the 10-minute sample. The full exam gives a much more accurate result.
-					</p>
+					<div className={note}>
+						<AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+						<span>
+							This is a preview from the 10-minute sample. Take the full exam for a more complete match.
+						</span>
+					</div>
 				)}
 
 				{isAnonymous ? (
-					<div className={`${card} flex flex-wrap items-center justify-between gap-4 border-blue-200 bg-[#F3F7FD]`}>
-						<div className="flex items-center gap-3">
-							<span className="text-[34px]">🔥</span>
+					<div className="my-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-blue-200 bg-[#F3F7FD] p-5">
+						<div className="flex items-center gap-3.5">
+							<div className="flex size-11 items-center justify-center rounded-xl bg-amber-100 text-amber-600">
+								<Flame className="h-5 w-5" />
+							</div>
 							<div>
 								<p className="font-semibold text-[#0B1020]">Day 1 complete! Start your streak</p>
-								<p className="text-[13px] text-[#5B6275]">
+								<p className="text-xs text-[#5B6275]">
 									Sign up free to save your report, track your daily streak, and unlock the full exam.
 								</p>
 							</div>
@@ -118,12 +139,16 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 					</div>
 				) : (
 					streak && (
-						<div className={`${card} flex flex-wrap items-center justify-between gap-4 border-blue-200 bg-[#F3F7FD]`}>
-							<div className="flex items-center gap-3">
-								<span className="text-[34px]">{streak.current ? "🔥" : "✨"}</span>
+						<div className="my-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-blue-100 bg-[#F5F8FF] p-5">
+							<div className="flex items-center gap-3.5">
+								<div className="flex size-11 items-center justify-center rounded-xl bg-white text-amber-500 shadow-2xs">
+									{streak.current ? <Flame className="h-5 w-5" /> : <Sparkles className="h-5 w-5 text-blue-600" />}
+								</div>
 								<div>
-									<p className="font-semibold text-[#0B1020]">{streak.current}-day streak</p>
-									<p className="text-[13px] text-[#5B6275]">
+									<p className="font-semibold text-[#0B1020]">
+										{streak.current ? `${streak.current}-day streak` : "Start your daily streak"}
+									</p>
+									<p className="text-xs text-[#5B6275]">
 										Best: {streak.longest} · Total days: {streak.totalDaysDone}
 									</p>
 									{streak.badges?.length > 0 && (
@@ -131,7 +156,8 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 											{streak.badges.map((badge: Loose) => (
 												<span
 													key={badge.id ?? badge.label}
-													className="inline-block rounded-[6px] bg-[#FFF3D6] px-2.5 py-0.5 text-[12px] font-semibold text-[#7A5200]">
+													className="inline-flex items-center gap-1 rounded-md bg-[#FFF3D6] px-2 py-0.5 text-xs font-semibold text-[#7A5200]">
+													<Trophy className="h-3 w-3" />
 													{badge.label}
 												</span>
 											))}
@@ -140,22 +166,23 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 								</div>
 							</div>
 							<Link href="/today" className={primaryButton}>
-								View streak & daily plan
+								View streak &amp; daily plan
+								<ArrowRight className="h-4 w-4" />
 							</Link>
 						</div>
 					)
 				)}
 
-				<div className="mt-4 flex gap-2 overflow-x-auto py-1">
+				<div className="mt-5 flex gap-2 overflow-x-auto py-1">
 					{sections.map((key) => (
 						<button
 							key={key}
 							type="button"
 							onClick={() => setSection(key)}
-							className={`whitespace-nowrap rounded-full border px-4 py-1.5 text-[14px] font-semibold transition ${
+							className={`whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-semibold transition ${
 								key === section
-									? "border-[#1776F0] bg-[#1776F0] text-white"
-									: "border-[#0B1020]/[0.08] bg-white text-[#5B6275] hover:text-[#0B1020]"
+									? "border-blue-600 bg-blue-600 text-white"
+									: "border-[#0B1020]/[0.08] bg-white text-[#5B6275] hover:bg-slate-50 hover:text-[#0B1020]"
 							}`}>
 							{SECTION_NAMES[key]}
 						</button>
@@ -166,29 +193,37 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 					<div>
 						{report.topPrograms.map((program: Loose, i: number) => (
 							<div key={program.programId} className={card}>
-								<div className="flex items-start gap-3">
-									<span className="flex size-8 flex-none items-center justify-center rounded-full bg-[linear-gradient(135deg,#5240B4_0%,#1464D0_100%)] font-bold text-white">
+								<div className="flex items-start gap-3.5">
+									<span className="flex size-8 flex-none items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">
 										{i + 1}
 									</span>
 									<div className="flex-1">
-										<div className="mb-2 flex items-center justify-between gap-3">
-											<p className="font-semibold text-[#0B1020]">{program.name}</p>
-											<span className="font-bold text-[#1776F0]">{Math.round(program.fit)}% fit</span>
+										<div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+											<p className="text-[16px] font-semibold text-[#0B1020]">{program.name}</p>
+											<span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">
+												{Math.round(program.fit)}% fit
+											</span>
 										</div>
 										<ProgressBar pct={program.fit} />
-										<ul className="my-3 list-disc pl-5 text-[15px] text-[#5B6275]">
+										<ul className="my-3 list-disc space-y-1 pl-5 text-sm text-[#475569]">
 											{program.reasons.slice(0, 3).map((reason: string) => (
 												<li key={reason}>{reason}</li>
 											))}
 										</ul>
 										{program.watchOuts?.[0] && (
-											<p className={note}>
-												<b>Think about: </b>
-												{program.watchOuts[0]}
-											</p>
+											<div className={note}>
+												<AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+												<span>
+													<b>Think about: </b>
+													{program.watchOuts[0]}
+												</span>
+											</div>
 										)}
-										<Link href={`/program/${program.programId}`} className="text-[15px] font-semibold text-[#1776F0]">
-											Explore this program →
+										<Link
+											href={`/program/${program.programId}`}
+											className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">
+											Explore this program
+											<ArrowRight className="h-3.5 w-3.5" />
 										</Link>
 									</div>
 								</div>
@@ -355,6 +390,7 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 				)}
 
 				<button type="button" onClick={openPrintView} className={`${outlineButton} no-print mt-2`}>
+					<Printer className="h-4 w-4" />
 					Print or save PDF
 				</button>
 				<p className="mt-4 text-[13px] text-[#5B6275]">{report.disclaimer}</p>
@@ -397,13 +433,8 @@ const CounsellorCallModal = ({ onClose }: { onClose: () => void }) => {
 		"w-full rounded-[4px] border border-[#0B1020]/[0.15] bg-white px-3 py-[11px] text-[15px] text-[#0B1020] outline-none focus:border-[#1776F0]";
 
 	return (
-		<div
-			className="fixed inset-0 z-[80] flex items-end justify-center bg-[#0B1020]/50 md:items-center"
-			onClick={onClose}>
-			<form
-				onSubmit={handleSubmit}
-				onClick={(e) => e.stopPropagation()}
-				className="w-full max-w-[480px] rounded-t-[12px] bg-white p-6 md:rounded-[12px]">
+		<SlideUpModal onClose={onClose}>
+			<form onSubmit={handleSubmit}>
 				<p className="text-[20px] font-semibold text-[#0B1020]">Talk to a counsellor</p>
 				<select className={`${inputClass} mt-4`} value={topic} onChange={(e) => setTopic(e.target.value)}>
 					{TOPICS.map(([value, label]) => (
@@ -426,7 +457,7 @@ const CounsellorCallModal = ({ onClose }: { onClose: () => void }) => {
 					Cancel
 				</button>
 			</form>
-		</div>
+		</SlideUpModal>
 	);
 };
 

@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { signOut } from "firebase/auth";
 import { LogOut, Menu, X } from "lucide-react";
-import { auth } from "@/firebase/firebase";
+import { logout } from "@/utils/edviaAuthClient";
 import { useAuth } from "@/hook/useAuth";
 import { openAuthModal } from "@/store/feature/common/commonSlice";
 import { useAppDispatch } from "@/store/hooks";
@@ -14,16 +13,13 @@ import UserAvatar from "./UserAvatar";
 
 const NAV_ITEMS = [
 	{ label: "Home", href: "/" },
-	{ label: "Archetypes", href: "/archetypes" },
-	{ label: "Compatibility", href: "/compatibility" },
 	{ label: "For Schools", href: "/school" },
 ] as const;
 
 const navLinkClass = (active: boolean) =>
-	`relative inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md px-4 py-2 text-sm transition-colors hover:bg-slate-100 ${
-		active
-			? "font-semibold text-blue-700 after:absolute after:inset-x-2 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-blue-600"
-			: "font-medium text-[#0B1020]"
+	`relative inline-flex h-9 items-center justify-center whitespace-nowrap rounded-md px-4 py-2 text-sm transition-colors hover:bg-slate-100 ${active
+		? "font-semibold text-blue-700 after:absolute after:inset-x-2 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-blue-600"
+		: "font-medium text-[#0B1020]"
 	}`;
 
 const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
@@ -43,7 +39,7 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 	const handleLogout = async () => {
 		closeMobile();
 		try {
-			await signOut(auth);
+			await logout();
 		} finally {
 			router.replace("/");
 		}
@@ -52,6 +48,9 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 	const accountName = userDetails?.firstName
 		? userDetails.firstName
 		: userDetails?.phone || "User";
+	const isSchoolUser = !isAnonymous && userDetails?.role === "school";
+	const visibleNavItems = NAV_ITEMS.filter((item) => item.href !== "/school" || isAnonymous || isSchoolUser);
+	const dashboardHref = isSchoolUser ? "/school" : "/home";
 
 	const isActive = (href: string) => {
 		if (href === "/") return pathname === "/";
@@ -80,7 +79,7 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 					</Link>
 
 					<nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-						{NAV_ITEMS.map((item) => (
+						{visibleNavItems.map((item) => (
 							<Link
 								key={item.label}
 								href={item.href}
@@ -91,8 +90,8 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 
 						{!isAnonymous && (
 							<Link
-								href="/home"
-								className={navLinkClass(isActive("/home"))}>
+								href={dashboardHref}
+								className={navLinkClass(isActive(dashboardHref))}>
 								Dashboard
 							</Link>
 						)}
@@ -115,7 +114,7 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 						) : (
 							<div className="ml-2 flex items-center gap-2">
 								<Link
-									href="/home"
+									href={dashboardHref}
 									className="flex items-center gap-2 rounded-full border border-[#0B1020]/10 bg-[#F0F4FB] py-1 pl-1.5 pr-3 text-sm font-medium text-[#0B1020] transition-colors hover:border-blue-300">
 									<span className="flex size-7 items-center justify-center rounded-full bg-white text-[#1776F0]">
 										<UserAvatar className="size-4" />
@@ -151,29 +150,27 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 				{mobileOpen && (
 					<div className="border-t border-[#0B102014] bg-white px-5 py-4 md:hidden">
 						<nav aria-label="Mobile" className="flex flex-col gap-1">
-							{NAV_ITEMS.map((item) => (
+							{visibleNavItems.map((item) => (
 								<Link
 									key={item.label}
 									href={item.href}
 									onClick={closeMobile}
-									className={`rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-slate-100 ${
-										isActive(item.href)
-											? "bg-blue-50 font-semibold text-blue-700"
-											: "font-medium text-[#0B1020]"
-									}`}>
+									className={`rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-slate-100 ${isActive(item.href)
+										? "bg-blue-50 font-semibold text-blue-700"
+										: "font-medium text-[#0B1020]"
+										}`}>
 									{item.label}
 								</Link>
 							))}
 
 							{!isAnonymous && (
 								<Link
-									href="/home"
+									href={dashboardHref}
 									onClick={closeMobile}
-									className={`rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-slate-100 ${
-										isActive("/home")
-											? "bg-blue-50 font-semibold text-blue-700"
-											: "font-medium text-[#0B1020]"
-									}`}>
+									className={`rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-slate-100 ${isActive(dashboardHref)
+										? "bg-blue-50 font-semibold text-blue-700"
+										: "font-medium text-[#0B1020]"
+										}`}>
 									Dashboard
 								</Link>
 							)}

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import Loading from "@/components/common/Loading";
+import SlideUpModal from "@/components/common/SlideUpModal";
 import useToastNotification from "@/hook/useToastNotification";
 import { getLead, getLeads, updateLeadStatus } from "@/store/feature/career-compass/counsellor/counsellorApi";
 import { clearLeadDetail } from "@/store/feature/career-compass/counsellor/counsellorSlice";
@@ -76,29 +77,23 @@ export default function CareerCompassCounsellor() {
 			)}
 
 			{leadDetail && (
-				<div
-					className="fixed inset-0 z-[80] flex items-end justify-center bg-[#0B1020]/50 md:items-center"
-					onClick={() => dispatch(clearLeadDetail())}>
-					<div
-						className="w-full max-w-[480px] rounded-t-[12px] bg-white p-6 md:rounded-[12px]"
-						onClick={(e) => e.stopPropagation()}>
-						<p className="text-[20px] font-semibold text-[#0B1020]">{leadDetail.student.name}</p>
-						<p className="mt-2 mb-2 text-[15px] text-[#0B1020]">
-							{leadDetail.report ? leadDetail.report.headline : "No report"}
+				<SlideUpModal onClose={() => dispatch(clearLeadDetail())}>
+					<p className="text-[20px] font-semibold text-[#0B1020]">{leadDetail.student.name}</p>
+					<p className="mt-2 mb-2 text-[15px] text-[#0B1020]">
+						{leadDetail.report ? leadDetail.report.headline : "No report"}
+					</p>
+					{leadDetail.report?.topPrograms.slice(0, 5).map((program: Loose) => (
+						<p key={program.programId ?? program.name} className="text-[15px] text-[#5B6275]">
+							{program.name} - {Math.round(program.fit)}%
 						</p>
-						{leadDetail.report?.topPrograms.slice(0, 5).map((program: Loose) => (
-							<p key={program.programId ?? program.name} className="text-[15px] text-[#5B6275]">
-								{program.name} - {Math.round(program.fit)}%
-							</p>
-						))}
-						<button
-							type="button"
-							onClick={() => dispatch(clearLeadDetail())}
-							className="mt-4 w-full py-2 text-[15px] font-medium text-[#0B1020]">
-							Close
-						</button>
-					</div>
-				</div>
+					))}
+					<button
+						type="button"
+						onClick={() => dispatch(clearLeadDetail())}
+						className="mt-4 w-full py-2 text-[15px] font-medium text-[#0B1020]">
+						Close
+					</button>
+				</SlideUpModal>
 			)}
 		</div>
 	);

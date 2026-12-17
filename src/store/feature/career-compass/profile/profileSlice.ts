@@ -3,7 +3,7 @@ import type { Loose, Me } from "@/store/types/careerCompassTypes";
 import type { CareerCompassError } from "@/utils/careerCompassAxiosInstance";
 import { createProfile, getMe, getToday } from "./profileApi";
 
-/** Clears every Career Compass slice (dispatched when the Firebase user signs out or changes). */
+/** Clears every Career Compass slice (dispatched when the edvia-auth-service user signs out or changes). */
 export const resetCareerCompass = createAction("careerCompass/reset");
 
 interface ProfileState {

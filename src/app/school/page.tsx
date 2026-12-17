@@ -1,6 +1,10 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import { Building2 } from "lucide-react";
+import CommonAuth from "@/components/auth/CommonAuth";
 import Loading from "@/components/common/Loading";
+import SlideUpModal from "@/components/common/SlideUpModal";
+import { useAuth } from "@/hook/useAuth";
 import useToastNotification from "@/hook/useToastNotification";
 import { getConsentText } from "@/store/feature/career-compass/consent/consentApi";
 import {
@@ -45,6 +49,7 @@ const CountTable = ({ counts }: { counts: Record<string, number> }) =>
 export default function CareerCompassSchool() {
 	const dispatch = useAppDispatch();
 	const { showToast } = useToastNotification();
+	const { isAnonymous, loading: authLoading } = useAuth();
 	const { school, dashboard, error } = useAppSelector((state) => state.careerCompassSchool);
 	useErrorToast(error);
 	const [showAttestation, setShowAttestation] = useState(false);
@@ -56,10 +61,37 @@ export default function CareerCompassSchool() {
 	}, [dispatch]);
 
 	useEffect(() => {
-		load();
-	}, [load]);
+		if (!authLoading && !isAnonymous) {
+			load();
+		}
+	}, [authLoading, isAnonymous, load]);
 
-	// Errors are shown as a toast (useErrorToast); the Back bar stays on screen.
+	if (authLoading) return <Loading />;
+
+	if (isAnonymous) {
+		return (
+			<div className="mx-auto flex w-full max-w-[960px] flex-col gap-8 px-5 py-12 md:flex-row md:items-center md:py-20">
+				<div className="flex-1">
+					<span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+						<Building2 className="h-3.5 w-3.5" />
+						School Portal
+					</span>
+					<h1 className="mt-3 text-[28px] font-bold leading-tight text-blue-950 sm:text-[36px]">
+						Sign in to your school dashboard
+					</h1>
+					<p className="mt-3 max-w-[440px] text-[15px] leading-[24px] text-[#5B6275]">
+						Manage parent consent attestations, issue student access codes, and track batch completion across
+						streams.
+					</p>
+				</div>
+				<div className="w-full max-w-[420px] rounded-2xl border border-[#0B1020]/[0.08] bg-white p-6 shadow-sm">
+					<CommonAuth mode="inline" initialTab="login" />
+				</div>
+			</div>
+		);
+	}
+
+	// Errors are shown as a toast (useErrorToast).
 	if (error) return null;
 	if (!school || !dashboard) return <Loading />;
 
@@ -180,13 +212,8 @@ const AttestationModal = ({ onClose, onDone }: { onClose: () => void; onDone: ()
 	};
 
 	return (
-		<div
-			className="fixed inset-0 z-[80] flex items-end justify-center bg-[#0B1020]/50 md:items-center"
-			onClick={onClose}>
-			<form
-				onSubmit={handleSubmit}
-				onClick={(e) => e.stopPropagation()}
-				className="max-h-[85vh] w-full max-w-[560px] overflow-auto rounded-t-[12px] bg-white p-6 md:rounded-[12px]">
+		<SlideUpModal onClose={onClose} maxWidthClass="max-w-[560px]">
+			<form onSubmit={handleSubmit}>
 				{!consentText ? (
 					<p className="text-[15px] text-[#5B6275]">Loading...</p>
 				) : (
@@ -230,7 +257,7 @@ const AttestationModal = ({ onClose, onDone }: { onClose: () => void; onDone: ()
 					Cancel
 				</button>
 			</form>
-		</div>
+		</SlideUpModal>
 	);
 };
 
@@ -256,13 +283,8 @@ const CreateCodesModal = ({ onClose }: { onClose: () => void }) => {
 	};
 
 	return (
-		<div
-			className="fixed inset-0 z-[80] flex items-end justify-center bg-[#0B1020]/50 md:items-center"
-			onClick={onClose}>
-			<form
-				onSubmit={handleSubmit}
-				onClick={(e) => e.stopPropagation()}
-				className="w-full max-w-[480px] rounded-t-[12px] bg-white p-6 md:rounded-[12px]">
+		<SlideUpModal onClose={onClose}>
+			<form onSubmit={handleSubmit}>
 				<p className="text-[20px] font-semibold text-[#0B1020]">Create student codes</p>
 				<p className="mt-1 text-[15px] text-[#5B6275]">Each code gives one student the full exam for free.</p>
 				{created && (
@@ -301,6 +323,6 @@ const CreateCodesModal = ({ onClose }: { onClose: () => void }) => {
 					Close
 				</button>
 			</form>
-		</div>
+		</SlideUpModal>
 	);
 };
