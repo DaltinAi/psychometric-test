@@ -22,6 +22,7 @@ export const createProfile = createAsyncThunk<
 	Loose,
 	{
 		name: string;
+		email?: string;
 		dateOfBirth: string;
 		classLevel: number;
 		stream: string;

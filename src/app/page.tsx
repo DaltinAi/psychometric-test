@@ -42,59 +42,89 @@ const SAMPLE_ITEMS = [
 		id: "A-S1",
 		trait: "People & Mentor",
 		emoji: "🤝",
-		question: "I feel energized when I help a friend understand a difficult topic.",
+		question: "I feel good when I help a classmate understand a chapter they were stuck on.",
 	},
 ] as const;
 
 const LIKERT_DOTS = [
-	{ value: 1, label: "Disagree", size: "size-8 sm:size-9", ring: "border-rose-300 hover:border-rose-500", active: "border-rose-500 bg-rose-500" },
-	{ value: 2, label: "Slightly disagree", size: "size-7 sm:size-8", ring: "border-rose-200 hover:border-rose-400", active: "border-rose-400 bg-rose-400" },
-	{ value: 3, label: "Neutral", size: "size-6 sm:size-7", ring: "border-slate-300 hover:border-slate-400", active: "border-slate-500 bg-slate-500" },
-	{ value: 4, label: "Slightly agree", size: "size-7 sm:size-8", ring: "border-blue-300 hover:border-blue-500", active: "border-blue-500 bg-blue-500" },
-	{ value: 5, label: "Agree", size: "size-8 sm:size-9", ring: "border-blue-400 hover:border-blue-600", active: "border-blue-600 bg-blue-600" },
+	{
+		value: 1,
+		label: "Disagree",
+		size: "size-8 sm:size-9",
+		ring: "border-rose-300 hover:border-rose-500",
+		active: "border-rose-500 bg-rose-500",
+	},
+	{
+		value: 2,
+		label: "Slightly disagree",
+		size: "size-7 sm:size-8",
+		ring: "border-rose-200 hover:border-rose-400",
+		active: "border-rose-400 bg-rose-400",
+	},
+	{
+		value: 3,
+		label: "Neutral",
+		size: "size-6 sm:size-7",
+		ring: "border-slate-300 hover:border-slate-400",
+		active: "border-slate-500 bg-slate-500",
+	},
+	{
+		value: 4,
+		label: "Slightly agree",
+		size: "size-7 sm:size-8",
+		ring: "border-blue-300 hover:border-blue-500",
+		active: "border-blue-500 bg-blue-500",
+	},
+	{
+		value: 5,
+		label: "Agree",
+		size: "size-8 sm:size-9",
+		ring: "border-blue-400 hover:border-blue-600",
+		active: "border-blue-600 bg-blue-600",
+	},
 ] as const;
 
 const MODULES = [
 	{
 		icon: Compass,
 		title: "Career Interests",
-		meta: "48 items · Untimed",
-		desc: "Maps what holds your attention across building, research, creative, social, and leadership roles.",
+		meta: "Untimed",
+		desc: "Checks whether you lean toward building, research, creative work, helping people, or organizing.",
 		tone: "bg-blue-50 text-blue-700",
 	},
 	{
 		icon: HeartHandshake,
 		title: "Values & Study Style",
-		meta: "73 items · Untimed",
-		desc: "Shows how you handle deadlines, structure, and what kind of work environment suits you.",
+		meta: "Untimed",
+		desc: "Looks at how you handle deadlines, focus, and the kind of work environment you prefer.",
 		tone: "bg-emerald-50 text-emerald-700",
 	},
 	{
 		icon: BookOpen,
 		title: "Verbal Reasoning",
-		meta: "Part 2 · Timed",
-		desc: "Checks how accurately you read arguments, spot assumptions, and draw conclusions.",
+		meta: "Timed",
+		desc: "Tests how clearly you read short passages, catch assumptions, and answer inference questions.",
 		tone: "bg-indigo-50 text-indigo-700",
 	},
 	{
 		icon: BarChart3,
 		title: "Numerical & Data",
-		meta: "Part 2 · Timed",
-		desc: "Measures comfort with ratios, tables, percentages, and quantitative logic.",
+		meta: "Timed",
+		desc: "Covers percentages, ratios, tables, and quick quantitative logic.",
 		tone: "bg-sky-50 text-sky-700",
 	},
 	{
 		icon: Brain,
 		title: "Logical & Abstract",
-		meta: "Part 2 · Timed",
-		desc: "Tests pattern recognition and structured problem-solving on unfamiliar questions.",
+		meta: "Timed",
+		desc: "Spot patterns and solve unfamiliar puzzles step by step.",
 		tone: "bg-violet-50 text-violet-700",
 	},
 	{
 		icon: Stethoscope,
-		title: "Medical Subject Check",
-		meta: "50 items · Bio stream",
-		desc: "Helps medical aspirants compare MBBS readiness against allied health and life-science degrees.",
+		title: "Stream & Medical Check",
+		meta: "Class 10 & Bio",
+		desc: "Class 10 gets stream fit guidance. Class 11–12 Biology students also get an MBBS vs allied health check.",
 		tone: "bg-amber-50 text-amber-700",
 	},
 ] as const;
@@ -107,20 +137,24 @@ const REPORT_PREVIEW = [
 
 const FAQS = [
 	{
-		q: "How long does the full assessment take?",
-		a: "Around 60 minutes in total, split into 2 or 3 short sittings. Part 1 is untimed, and your progress saves automatically so you can pause anytime.",
+		q: "Who is this exam for?",
+		a: "Class 10 students choosing their stream (Science, Commerce, or Arts), and Class 11–12 students deciding which college degree fits them best.",
 	},
 	{
-		q: "Is this an IQ test or pass/fail exam?",
-		a: "No. There is no pass or fail and no negative marking. It matches your interests, thinking strengths, and values to real college programs.",
+		q: "How long does it take?",
+		a: "About 60 minutes total, split into 2 or 3 short sittings. Part 1 has no timer and answers save automatically, so you can pause anytime.",
 	},
 	{
-		q: "Can I try a shorter version first?",
-		a: "Yes. You can start with the 10-minute sample exam to experience the question format and preview your report.",
+		q: "Is there negative marking or pass/fail?",
+		a: "No. This is guidance, not an IQ or school exam. There is no pass/fail and no negative marking.",
+	},
+	{
+		q: "Can I try it before starting the full test?",
+		a: "Yes. You can take the 10-minute sample exam first to see the questions and preview your report.",
 	},
 	{
 		q: "Who can see my results?",
-		a: "Your report is private to your account. For students under 18, parent or guardian consent is handled before the full assessment.",
+		a: "Your results stay private in your account. For students under 18, parent or guardian consent is handled before the full assessment.",
 	},
 ] as const;
 
@@ -134,6 +168,7 @@ export default function CareerCompassLanding() {
 	const [itemIdx, setItemIdx] = useState(0);
 	const [answers, setAnswers] = useState<Record<string, number>>({});
 	const [showMiniResult, setShowMiniResult] = useState(false);
+	const [classTab, setClassTab] = useState<"10" | "11-12">("11-12");
 	const [openFaq, setOpenFaq] = useState<number | null>(0);
 
 	useEffect(() => {
@@ -186,6 +221,9 @@ export default function CareerCompassLanding() {
 		[answers],
 	);
 
+	const class10Info = overview?.class10 ?? null;
+	const class10Minutes = class10Info ? overview?.forms?.[class10Info.id]?.full?.minutes : null;
+
 	return (
 		<div className="bg-white text-[#0B1020]">
 			{/* ─── Hero ───────────────────────────────────────────────────────────── */}
@@ -197,16 +235,16 @@ export default function CareerCompassLanding() {
 						transition={{ duration: 0.4 }}>
 						<div className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-3 py-1 text-xs font-semibold text-blue-700 shadow-2xs">
 							<span className="size-2 rounded-full bg-blue-600" />
-							For Class 11 &amp; 12 Students
+							For Class 10, 11 &amp; 12 Students
 						</div>
 
-						<h1 className="mt-4 text-[32px] font-extrabold leading-[1.14] tracking-tight text-blue-950 sm:text-[44px] md:text-[50px]">
-							Pick a degree that fits how you actually think.
+						<h1 className="mt-4 text-[32px] font-extrabold leading-[1.14] tracking-tight text-blue-950 sm:text-[42px] md:text-[48px]">
+							Not sure which stream or degree is right for you?
 						</h1>
 
 						<p className="mt-4 max-w-[520px] text-[16px] leading-[26px] text-[#475569]">
-							A 60-minute psychometric and aptitude exam built for Indian streams. Understand your interests,
-							reasoning strengths, and study style—and see which college courses match you best.
+							Take a 60-minute assessment built for Class 10, 11, and 12 students. It looks at what you enjoy and how
+							you solve problems, then recommends streams or college courses that fit.
 						</p>
 
 						<div className="mt-7 flex flex-wrap items-center gap-3">
@@ -245,7 +283,7 @@ export default function CareerCompassLanding() {
 						</div>
 					</motion.div>
 
-					{/* ─── Interactive Likert Assessment Simulator ──────────────────────── */}
+					{/* ─── Interactive 5-Circle Likert Preview ─────────────────────────── */}
 					<motion.div
 						initial={{ opacity: 0, y: 18 }}
 						animate={{ opacity: 1, y: 0 }}
@@ -253,7 +291,7 @@ export default function CareerCompassLanding() {
 						<div className="rounded-2xl border border-[#0B1020]/[0.1] bg-white p-5 shadow-[0_20px_50px_-15px_rgba(23,118,240,0.16)] sm:p-6">
 							<div className="flex items-center justify-between gap-2 pb-3">
 								<span className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-									{showMiniResult ? "Mini Check Result" : `Try a question · ${itemIdx + 1}/${SAMPLE_ITEMS.length}`}
+									{showMiniResult ? "Quick Preview" : `Try a question · ${itemIdx + 1}/${SAMPLE_ITEMS.length}`}
 								</span>
 								{showMiniResult ? (
 									<button
@@ -288,14 +326,14 @@ export default function CareerCompassLanding() {
 										className="mt-5">
 										<div className="rounded-xl border border-blue-100 bg-blue-50/70 p-4">
 											<p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-												Top interest from this quick check
+												Top interest from these 3
 											</p>
 											<p className="mt-1.5 text-xl font-bold text-[#0B1020]">
 												{topTrait.emoji} {topTrait.trait}
 											</p>
 											<p className="mt-1.5 text-sm leading-relaxed text-[#475569]">
-												The full exam pairs your interests with verbal, numerical, and logical reasoning to rank real
-												degree matches.
+												In the full exam, we combine your interests with thinking skills and study style to suggest
+												your best stream or degree matches.
 											</p>
 										</div>
 
@@ -355,31 +393,135 @@ export default function CareerCompassLanding() {
 				</div>
 			</section>
 
-			{/* ─── Report & Daily Streak Visual Preview ────────────────────────────── */}
+			{/* ─── Class 10 & Class 11–12 Selector ───────────────────────────────── */}
 			<section className="mx-auto max-w-[1140px] px-5 py-16">
-				<div className="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr]">
+				<div className="flex flex-wrap items-end justify-between gap-4">
+					<div>
+						<h2 className="text-[26px] font-bold text-blue-950 sm:text-[30px]">Pick your class to begin</h2>
+						<p className="mt-1.5 text-[15px] text-[#5B6275]">
+							Class 10 helps you pick your stream. Class 11 and 12 helps you shortlist college degrees.
+						</p>
+					</div>
+
+					<div className="inline-flex rounded-xl border border-[#0B1020]/10 bg-slate-50 p-1">
+						{(["10", "11-12"] as const).map((tab) => {
+							const active = classTab === tab;
+							return (
+								<button
+									key={tab}
+									type="button"
+									onClick={() => setClassTab(tab)}
+									className={`relative rounded-lg px-4 py-2 text-sm font-semibold transition ${
+										active ? "text-blue-700" : "text-[#5B6275] hover:text-[#0B1020]"
+									}`}>
+									{active && (
+										<motion.span
+											layoutId="classTabIndicator"
+											className="absolute inset-0 rounded-lg bg-white shadow-xs"
+											transition={{ type: "spring", stiffness: 420, damping: 32 }}
+										/>
+									)}
+									<span className="relative z-10">{tab === "10" ? "Class 10" : "Class 11 & 12"}</span>
+								</button>
+							);
+						})}
+					</div>
+				</div>
+
+				<AnimatePresence mode="wait">
+					{classTab === "10" ? (
+						<motion.div
+							key="class10"
+							initial={{ opacity: 0, y: 10 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -10 }}
+							transition={{ duration: 0.2 }}
+							className="mt-6 rounded-2xl border border-blue-100 bg-[#F5F8FF] p-6">
+							<div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+								<div className="max-w-[600px]">
+									<span className="inline-block rounded-full bg-white px-3 py-1 text-xs font-semibold text-blue-700">
+										{class10Minutes ? `${class10Minutes} min full exam` : "Stream Explorer"}
+									</span>
+									<h3 className="mt-3 text-[20px] font-bold text-[#0B1020]">
+										{class10Info?.name || "Class 10 Stream Selection"}
+									</h3>
+									<p className="mt-1.5 text-sm leading-[22px] text-[#475569]">
+										{class10Info?.blurb ||
+											"No need to pick a stream yet. We check your interests, thinking strengths, and study habits so you can choose between Science (PCM/PCB), Commerce, and Arts with confidence."}
+									</p>
+								</div>
+								<button
+									type="button"
+									onClick={() => handleStart(false)}
+									className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 text-sm font-semibold text-white transition hover:bg-blue-700">
+									Start Class 10 exam
+									<ArrowRight className="h-4 w-4" />
+								</button>
+							</div>
+						</motion.div>
+					) : (
+						<motion.div
+							key="class1112"
+							initial={{ opacity: 0, y: 10 }}
+							animate={{ opacity: 1, y: 0 }}
+							exit={{ opacity: 0, y: -10 }}
+							transition={{ duration: 0.2 }}
+							className="mt-6">
+							{!overview && !error && <p className="text-sm text-[#5B6275]">Loading streams...</p>}
+							{overview && (
+								<div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+									{overview.streams.map((stream) => (
+										<motion.button
+											key={stream.id}
+											type="button"
+											whileHover={{ y: -2 }}
+											whileTap={{ scale: 0.99 }}
+											onClick={() => handleStart(false)}
+											className="group rounded-xl border border-[#0B1020]/[0.08] bg-white p-5 text-left transition hover:border-blue-300 hover:shadow-sm">
+											<div className="flex items-center justify-between gap-2">
+												<p className="text-[16px] font-semibold text-[#0B1020] group-hover:text-blue-700">
+													{stream.name}
+												</p>
+												<ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600" />
+											</div>
+											<p className="mt-1 text-sm text-[#5B6275]">{stream.subjects}</p>
+											<p className="mt-3 text-xs font-semibold text-blue-700">
+												{overview.forms[stream.id].full.minutes} min full exam
+											</p>
+										</motion.button>
+									))}
+								</div>
+							)}
+						</motion.div>
+					)}
+				</AnimatePresence>
+			</section>
+
+			{/* ─── Report & Daily Streak Visual Preview ────────────────────────────── */}
+			<section className="border-y border-[#0B1020]/[0.08] bg-[#F8FAFD] py-16">
+				<div className="mx-auto grid max-w-[1140px] items-center gap-10 px-5 lg:grid-cols-[1fr_1.1fr]">
 					<motion.div
 						initial={{ opacity: 0, y: 12 }}
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true, amount: 0.25 }}
 						transition={{ duration: 0.35 }}
-						className="rounded-2xl border border-[#0B1020]/[0.09] bg-[#F8FAFD] p-5 sm:p-6">
-						<div className="flex items-center justify-between border-b border-slate-200/70 pb-3">
+						className="rounded-2xl border border-[#0B1020]/[0.09] bg-white p-5 shadow-xs sm:p-6">
+						<div className="flex items-center justify-between border-b border-slate-100 pb-3">
 							<span className="text-xs font-bold uppercase tracking-wider text-blue-700">Sample Report View</span>
 							<span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
 								<Flame className="h-3.5 w-3.5" />
-								Day 1 Streak Unlocked
+								Daily Streak
 							</span>
 						</div>
 
 						<div className="mt-4 space-y-3">
 							{REPORT_PREVIEW.map((item, idx) => (
-								<div key={item.degree} className="rounded-xl border border-slate-200/70 bg-white p-3.5">
+								<div key={item.degree} className="rounded-xl border border-slate-200/70 bg-slate-50/60 p-3.5">
 									<div className="mb-1.5 flex items-center justify-between text-sm font-semibold text-[#0B1020]">
 										<span>{item.degree}</span>
 										<span className="text-blue-700">{item.fit}% match</span>
 									</div>
-									<div className="h-2 overflow-hidden rounded-full bg-slate-100">
+									<div className="h-2 overflow-hidden rounded-full bg-slate-200/70">
 										<motion.div
 											className="h-full rounded-full bg-blue-600"
 											initial={{ width: 0 }}
@@ -393,24 +535,24 @@ export default function CareerCompassLanding() {
 						</div>
 
 						<div className="mt-4 rounded-xl border border-amber-200/70 bg-[#FFF9EB] px-4 py-3 text-xs text-[#7A5200]">
-							<strong>Watch-out included:</strong> Every program match lists what to double-check before applying.
+							<strong>Honest watch-outs:</strong> Every suggestion lists what to keep in mind before you decide.
 						</div>
 					</motion.div>
 
 					<div>
 						<h2 className="text-[26px] font-bold leading-tight text-blue-950 sm:text-[32px]">
-							A clear report you can act on—plus a 5-minute daily streak
+							Clear recommendations, plus a 5-minute daily streak
 						</h2>
 						<p className="mt-3 text-[15px] leading-[25px] text-[#475569]">
-							Instead of vague personality labels, you get ranked degree matches tailored to your Class 11–12 stream,
-							honest trade-offs, and a 1 to 6 week micro-practice plan to build weak skills.
+							After the exam, you get ranked stream or degree matches, simple reasons why they fit you, and a short
+							daily practice plan to strengthen areas that need work.
 						</p>
 
 						<ul className="mt-5 space-y-2.5 text-sm text-[#334155]">
 							{[
-								"Ranked college courses with match % and clear reasons",
-								"Strengths, blind spots, and medical readiness check",
-								"Daily 5-minute streak tasks and achievement badges",
+								"Stream matches for Class 10 and degree matches for Class 11–12",
+								"Strengths, blind spots, and MBBS readiness check for Biology",
+								"Daily 5-minute streak tasks and progress badges",
 							].map((point) => (
 								<li key={point} className="flex items-start gap-2.5">
 									<CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-600" />
@@ -423,74 +565,40 @@ export default function CareerCompassLanding() {
 			</section>
 
 			{/* ─── 6 Psychometric Modules ─────────────────────────────────────────── */}
-			<section className="border-y border-[#0B1020]/[0.08] bg-[#F8FAFD] py-16">
-				<div className="mx-auto max-w-[1140px] px-5">
-					<div className="max-w-[640px]">
-						<h2 className="text-[26px] font-bold text-blue-950 sm:text-[30px]">What the assessment covers</h2>
-						<p className="mt-1.5 text-[15px] leading-[24px] text-[#5B6275]">
-							Combines untimed interest &amp; study-style scales with short timed reasoning sections.
-						</p>
-					</div>
-
-					<div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-						{MODULES.map((mod, i) => {
-							const Icon = mod.icon;
-							return (
-								<motion.div
-									key={mod.title}
-									initial={{ opacity: 0, y: 12 }}
-									whileInView={{ opacity: 1, y: 0 }}
-									viewport={{ once: true, amount: 0.2 }}
-									transition={{ duration: 0.3, delay: i * 0.04 }}
-									whileHover={{ y: -3 }}
-									className="flex flex-col rounded-xl border border-[#0B1020]/[0.08] bg-white p-5 transition-shadow hover:shadow-md">
-									<div className="flex items-center justify-between gap-2">
-										<span className={`flex size-10 items-center justify-center rounded-lg ${mod.tone}`}>
-											<Icon className="h-5 w-5" />
-										</span>
-										<span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-[#475569]">
-											{mod.meta}
-										</span>
-									</div>
-									<h3 className="mt-4 text-[16px] font-semibold text-[#0B1020]">{mod.title}</h3>
-									<p className="mt-1.5 flex-1 text-sm leading-[22px] text-[#5B6275]">{mod.desc}</p>
-								</motion.div>
-							);
-						})}
-					</div>
-				</div>
-			</section>
-
-			{/* ─── Streams ────────────────────────────────────────────────────────── */}
 			<section className="mx-auto max-w-[1140px] px-5 py-16">
-				<h2 className="text-[26px] font-bold text-blue-950 sm:text-[30px]">Pick your stream to begin</h2>
-				<p className="mt-1.5 text-[15px] text-[#5B6275]">
-					Questions and degree matches adapt automatically to your Class 11–12 subjects.
-				</p>
+				<div className="max-w-[640px]">
+					<h2 className="text-[26px] font-bold text-blue-950 sm:text-[30px]">What the exam covers</h2>
+					<p className="mt-1.5 text-[15px] leading-[24px] text-[#5B6275]">
+						A mix of untimed interest questions and short timed reasoning sections.
+					</p>
+				</div>
 
-				{!overview && !error && <p className="mt-6 text-sm text-[#5B6275]">Loading streams...</p>}
-				{overview && (
-					<div className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-						{overview.streams.map((stream) => (
-							<motion.button
-								key={stream.id}
-								type="button"
-								whileHover={{ y: -2 }}
-								whileTap={{ scale: 0.99 }}
-								onClick={() => handleStart(false)}
-								className="group rounded-xl border border-[#0B1020]/[0.08] bg-white p-5 text-left transition hover:border-blue-300 hover:shadow-sm">
+				<div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+					{MODULES.map((mod, i) => {
+						const Icon = mod.icon;
+						return (
+							<motion.div
+								key={mod.title}
+								initial={{ opacity: 0, y: 12 }}
+								whileInView={{ opacity: 1, y: 0 }}
+								viewport={{ once: true, amount: 0.2 }}
+								transition={{ duration: 0.3, delay: i * 0.04 }}
+								whileHover={{ y: -3 }}
+								className="flex flex-col rounded-xl border border-[#0B1020]/[0.08] bg-white p-5 transition-shadow hover:shadow-md">
 								<div className="flex items-center justify-between gap-2">
-									<p className="text-[16px] font-semibold text-[#0B1020] group-hover:text-blue-700">{stream.name}</p>
-									<ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600" />
+									<span className={`flex size-10 items-center justify-center rounded-lg ${mod.tone}`}>
+										<Icon className="h-5 w-5" />
+									</span>
+									<span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-[#475569]">
+										{mod.meta}
+									</span>
 								</div>
-								<p className="mt-1 text-sm text-[#5B6275]">{stream.subjects}</p>
-								<p className="mt-3 text-xs font-semibold text-blue-700">
-									{overview.forms[stream.id].full.minutes} min full exam
-								</p>
-							</motion.button>
-						))}
-					</div>
-				)}
+								<h3 className="mt-4 text-[16px] font-semibold text-[#0B1020]">{mod.title}</h3>
+								<p className="mt-1.5 flex-1 text-sm leading-[22px] text-[#5B6275]">{mod.desc}</p>
+							</motion.div>
+						);
+					})}
+				</div>
 			</section>
 
 			{/* ─── FAQ Accordion ──────────────────────────────────────────────────── */}

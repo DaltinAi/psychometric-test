@@ -10,6 +10,7 @@ import { useAuth } from "@/hook/useAuth";
 import { openAuthModal } from "@/store/feature/common/commonSlice";
 import { useAppDispatch } from "@/store/hooks";
 import UserAvatar from "./UserAvatar";
+import NotificationBell from "./NotificationBell";
 
 const NAV_ITEMS = [
 	{ label: "Home", href: "/" },
@@ -48,8 +49,10 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 	const accountName = userDetails?.firstName
 		? userDetails.firstName
 		: userDetails?.phone || "User";
-	const isSchoolUser = !isAnonymous && userDetails?.role === "school";
-	const visibleNavItems = NAV_ITEMS.filter((item) => item.href !== "/school" || isAnonymous || isSchoolUser);
+	// edvia-auth-service user_type is capitalised ("School"); school admins may also hold a "Student" type.
+	const isSchoolUser = !isAnonymous && ["school", "school_admin", "schooladmin"].includes(userDetails?.role?.toLowerCase() ?? "");
+	// School users reach /school through the dashboard link instead.
+	const visibleNavItems = NAV_ITEMS.filter((item) => item.href !== "/school" || !isSchoolUser);
 	const dashboardHref = isSchoolUser ? "/school" : "/home";
 
 	const isActive = (href: string) => {
@@ -113,6 +116,7 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 							</div>
 						) : (
 							<div className="ml-2 flex items-center gap-2">
+								<NotificationBell />
 								<Link
 									href={dashboardHref}
 									className="flex items-center gap-2 rounded-full border border-[#0B1020]/10 bg-[#F0F4FB] py-1 pl-1.5 pr-3 text-sm font-medium text-[#0B1020] transition-colors hover:border-blue-300">
@@ -133,6 +137,7 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 						)}
 					</nav>
 
+					{!isAnonymous && <div className="ml-auto mr-1 md:hidden"><NotificationBell /></div>}
 					<button
 						type="button"
 						aria-label={mobileOpen ? "Close menu" : "Open menu"}

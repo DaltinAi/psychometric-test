@@ -212,6 +212,8 @@ export const forgotPassword = async (email: string): Promise<{ message: string }
 };
 
 export const logout = async (): Promise<void> => {
+	// Stop push notifications to this browser while the session is still valid (lazy import avoids a cycle).
+	await import("@/utils/pushNotifications").then((push) => push.unregisterPushDevice()).catch(() => undefined);
 	try {
 		await authHttp.post("/logout", {});
 	} catch {

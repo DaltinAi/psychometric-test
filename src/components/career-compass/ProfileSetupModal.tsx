@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, GraduationCap, KeyRound, Sparkles, User } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, GraduationCap, KeyRound, ShieldCheck, Sparkles, User } from "lucide-react";
 import SlideUpModal from "@/components/common/SlideUpModal";
 import { useAuth } from "@/hook/useAuth";
 import useToastNotification from "@/hook/useToastNotification";
@@ -13,6 +13,17 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 const inputClass =
 	"w-full rounded-lg border border-[#0B1020]/15 bg-white px-3.5 py-2.5 text-[15px] text-[#0B1020] outline-none transition focus:border-blue-600";
+
+function calculateAge(dob: string): number | null {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return null;
+	const birth = new Date(`${dob}T00:00:00Z`);
+	if (Number.isNaN(birth.getTime())) return null;
+	const now = new Date();
+	let age = now.getUTCFullYear() - birth.getUTCFullYear();
+	const m = now.getUTCMonth() - birth.getUTCMonth();
+	if (m < 0 || (m === 0 && now.getUTCDate() < birth.getUTCDate())) age--;
+	return age;
+}
 
 interface ProfileSetupModalProps {
 	sample?: boolean;
@@ -45,16 +56,35 @@ export default function ProfileSetupModal({ sample = false, onClose }: ProfileSe
 		}
 	}, [userDetails, name]);
 
+	// Ensure default stream matches an available backend stream ID.
+	useEffect(() => {
+		if (overview?.streams?.length && !overview.streams.some((s) => s.id === stream)) {
+			setStream(overview.streams[0].id);
+		}
+	}, [overview, stream]);
+
+	const age = useMemo(() => calculateAge(dateOfBirth), [dateOfBirth]);
+	const isMinor = age !== null && age < 18;
+	const isClass10 = classLevel === "10";
+
 	const nextStep = () => {
 		if (step === 1) {
 			if (!name.trim()) {
 				showToast("Please enter your name.", "error");
 				return;
 			}
-			if (!dateOfBirth) {
-				showToast("Please enter your date of birth.", "error");
+			if (!dateOfBirth || age === null) {
+				showToast("Please enter a valid date of birth.", "error");
 				return;
 			}
+			if (age < 10 || age > 30) {
+				showToast("This assessment is built for Class 9–12 students. Please check your date of birth.", "error");
+				return;
+			}
+		}
+		if (step === 2 && !isClass10 && !stream) {
+			showToast("Please select your stream.", "error");
+			return;
 		}
 		setStep((s) => Math.min(3, s + 1));
 	};
@@ -70,9 +100,10 @@ export default function ProfileSetupModal({ sample = false, onClose }: ProfileSe
 			const result = await dispatch(
 				createProfile({
 					name: name.trim(),
+					email: userDetails?.email || undefined,
 					dateOfBirth,
 					classLevel: Number(classLevel),
-					stream,
+					stream: isClass10 ? "" : stream,
 					phone: userDetails?.phone || undefined,
 					schoolToken: schoolToken.trim() || undefined,
 					acceptTerms,
@@ -85,7 +116,14 @@ export default function ProfileSetupModal({ sample = false, onClose }: ProfileSe
 				router.replace("/home" + (sample ? "?sample=1" : ""));
 			}
 		} catch (error) {
-			showToast((error as { message?: string }).message ?? "Could not save your profile.", "error");
+			const err = error as { status?: number; message?: string };
+			// If profile already exists (409), smoothly refresh and enter dashboard.
+			if (err.status === 409) {
+				await dispatch(getMe());
+				router.replace("/home" + (sample ? "?sample=1" : ""));
+				return;
+			}
+			showToast(err.message ?? "Could not save your profile.", "error");
 		} finally {
 			setLoading(false);
 		}
@@ -155,9 +193,16 @@ export default function ProfileSetupModal({ sample = false, onClose }: ProfileSe
 								onChange={(e) => setDateOfBirth(e.target.value)}
 								required
 							/>
-							<p className="mt-1.5 text-xs text-[#5B6275]">
-								Under 18? A parent or guardian approves before the full exam starts.
-							</p>
+							{isMinor ? (
+								<p className="mt-2 flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+									<ShieldCheck className="h-4 w-4 shrink-0" />
+									Since you&apos;re under 18, a parent or guardian will approve next (unless you have a school code).
+								</p>
+							) : (
+								<p className="mt-1.5 text-xs text-[#5B6275]">
+									Under 18? A parent or guardian approves before the full exam starts.
+								</p>
+							)}
 						</motion.div>
 					)}
 
@@ -177,15 +222,15 @@ export default function ProfileSetupModal({ sample = false, onClose }: ProfileSe
 							<label className="mt-4 mb-2 block text-xs font-semibold uppercase tracking-wider text-[#5B6275]">
 								Class
 							</label>
-							<div className="grid grid-cols-2 gap-2.5">
-								{["11", "12"].map((cls) => {
+							<div className="grid grid-cols-3 gap-2">
+								{["10", "11", "12"].map((cls) => {
 									const active = classLevel === cls;
 									return (
 										<button
 											key={cls}
 											type="button"
 											onClick={() => setClassLevel(cls)}
-											className={`flex items-center justify-center gap-2 rounded-xl border-2 py-2.5 text-sm font-semibold transition ${
+											className={`flex items-center justify-center gap-1.5 rounded-xl border-2 py-2.5 text-sm font-semibold transition ${
 												active
 													? "border-blue-600 bg-blue-50 text-blue-800"
 													: "border-[#0B1020]/10 bg-white text-[#0B1020] hover:border-blue-300"
@@ -197,31 +242,40 @@ export default function ProfileSetupModal({ sample = false, onClose }: ProfileSe
 								})}
 							</div>
 
-							<label className="mt-4 mb-2 block text-xs font-semibold uppercase tracking-wider text-[#5B6275]">
-								Stream
-							</label>
-							<div className="grid max-h-[240px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-								{(overview?.streams ?? []).map((item) => {
-									const active = item.id === stream;
-									return (
-										<button
-											key={item.id}
-											type="button"
-											onClick={() => setStream(item.id)}
-											className={`rounded-xl border-2 p-3 text-left transition ${
-												active
-													? "border-blue-600 bg-blue-50/70"
-													: "border-[#0B1020]/10 bg-white hover:border-blue-300"
-											}`}>
-											<div className="flex items-center justify-between gap-1">
-												<span className="text-sm font-semibold text-[#0B1020]">{item.name}</span>
-												{active && <Check className="h-4 w-4 shrink-0 text-blue-600" />}
-											</div>
-											<span className="mt-0.5 block text-xs text-[#5B6275]">{item.subjects}</span>
-										</button>
-									);
-								})}
-							</div>
+							{isClass10 ? (
+								<div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/70 p-4 text-sm text-blue-900">
+									No stream needed for Class 10. This assessment helps you figure out which stream fits you best for
+									Class 11 &amp; 12!
+								</div>
+							) : (
+								<>
+									<label className="mt-4 mb-2 block text-xs font-semibold uppercase tracking-wider text-[#5B6275]">
+										Stream
+									</label>
+									<div className="grid max-h-[240px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+										{(overview?.streams ?? []).map((item) => {
+											const active = item.id === stream;
+											return (
+												<button
+													key={item.id}
+													type="button"
+													onClick={() => setStream(item.id)}
+													className={`rounded-xl border-2 p-3 text-left transition ${
+														active
+															? "border-blue-600 bg-blue-50/70"
+															: "border-[#0B1020]/10 bg-white hover:border-blue-300"
+													}`}>
+													<div className="flex items-center justify-between gap-1">
+														<span className="text-sm font-semibold text-[#0B1020]">{item.name}</span>
+														{active && <Check className="h-4 w-4 shrink-0 text-blue-600" />}
+													</div>
+													<span className="mt-0.5 block text-xs text-[#5B6275]">{item.subjects}</span>
+												</button>
+											);
+										})}
+									</div>
+								</>
+							)}
 						</motion.div>
 					)}
 
@@ -251,7 +305,8 @@ export default function ProfileSetupModal({ sample = false, onClose }: ProfileSe
 								autoCapitalize="characters"
 							/>
 							<p className="mt-1.5 text-xs text-[#5B6275]">
-								If your school gave you a code, enter it to unlock the full exam for free.
+								If your school gave you a code, enter it to unlock the full exam for free
+								{isMinor ? " and skip separate guardian approval." : "."}
 							</p>
 
 							<label className="mt-5 flex items-start gap-3 rounded-xl border border-[#0B1020]/10 bg-slate-50/70 p-3.5 text-sm text-[#0B1020]">

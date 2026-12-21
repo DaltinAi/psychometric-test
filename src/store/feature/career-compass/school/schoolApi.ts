@@ -17,6 +17,54 @@ export const getSchool = createAsyncThunk<{ school: Loose }, void, { rejectValue
 	},
 );
 
+export type SchoolRegistrationPayload = {
+	schoolName: string;
+	city: string;
+	board?: string;
+	contactName: string;
+	designation?: string;
+	contactEmail: string;
+	contactPhone: string;
+	studentCount?: number;
+	message?: string;
+};
+
+export type SchoolRequestStatus = {
+	id: string;
+	schoolName: string;
+	city: string;
+	contactEmail: string;
+	status: "pending" | "approved" | "rejected";
+	reviewNote?: string | null;
+	createdAt: string;
+};
+
+export const submitSchoolRequest = createAsyncThunk<
+	{ request: SchoolRequestStatus },
+	SchoolRegistrationPayload,
+	{ rejectValue: CareerCompassError }
+>("careerCompass/school/submitSchoolRequest", async (payload, { rejectWithValue }) => {
+	try {
+		const res = await careerCompassAxiosInstance.post("/schools/requests", payload);
+		return res.data;
+	} catch (error) {
+		return rejectWithValue(getCareerCompassError(error));
+	}
+});
+
+export const getMySchoolRequest = createAsyncThunk<
+	{ request: SchoolRequestStatus | null },
+	void,
+	{ rejectValue: CareerCompassError }
+>("careerCompass/school/getMySchoolRequest", async (_, { rejectWithValue }) => {
+	try {
+		const res = await careerCompassAxiosInstance.get("/schools/me/request");
+		return res.data;
+	} catch (error) {
+		return rejectWithValue(getCareerCompassError(error));
+	}
+});
+
 export const getSchoolDashboard = createAsyncThunk<Loose, void, { rejectValue: CareerCompassError }>(
 	"careerCompass/school/getSchoolDashboard",
 	async (_, { rejectWithValue }) => {

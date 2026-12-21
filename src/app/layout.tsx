@@ -19,6 +19,7 @@ import GlobalAuthModal from "@/components/auth/GlobalAuthModal";
 import CareerCompassSessionSync from "@/components/career-compass/CareerCompassSessionSync";
 import HashRedirect from "@/components/career-compass/HashRedirect";
 import { AuthStateProvider } from "@/hook/AuthStateProvider";
+import { NotificationProvider } from "@/context/NotificationContext";
 
 import "./globals.css";
 import AuthProvider from "./providers/AuthProvider";
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
 	metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || BASE_URL),
 	title: "Career Compass | Edvia.ai",
 	description:
-		"A friendly 60-minute career-fit exam for Class 11 and 12. See which programs match your interests, strengths and values, and get a daily plan to improve.",
+		"A 60-minute psychometric and aptitude exam for Class 10, 11, and 12. Pick the right stream or college program based on your interests, strengths, and values.",
 	icons: {
 		icon: "/logo/svg/logomarkColoured.svg",
 		apple: "/logo/png/sideLogoDark.png",
@@ -57,22 +58,24 @@ export default function RootLayout({
 				}}>
 				<AuthStateProvider>
 					<ReduxProvider>
-						<CareerCompassSessionSync />
-						<HashRedirect />
-						<Toaster position="top-right" />
-						<NextTopLoader color="#1776f0" showSpinner={false} />
-						<CommonNavbar spacer />
-						<AuthProvider>
-							<PublicFrame>
-								<main className="min-h-[60vh]">
-									<CareerCompassShell>{children}</CareerCompassShell>
-								</main>
-								<div className="border-t border-[#0B102014]">
-									<CommonFooter />
-								</div>
-							</PublicFrame>
-						</AuthProvider>
-						<GlobalAuthModal />
+						<NotificationProvider>
+							<CareerCompassSessionSync />
+							<HashRedirect />
+							<Toaster position="top-right" />
+							<NextTopLoader color="#1776f0" showSpinner={false} />
+							<CommonNavbar spacer />
+							<AuthProvider>
+								<PublicFrame>
+									<main className="min-h-[60vh]">
+										<CareerCompassShell>{children}</CareerCompassShell>
+									</main>
+									<div className="border-t border-[#0B102014]">
+										<CommonFooter />
+									</div>
+								</PublicFrame>
+							</AuthProvider>
+							<GlobalAuthModal />
+						</NotificationProvider>
 					</ReduxProvider>
 				</AuthStateProvider>
 			</body>

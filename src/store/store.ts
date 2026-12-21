@@ -2,10 +2,7 @@
 import { configureStore, combineReducers } from "@reduxjs/toolkit";
 import { persistReducer } from "redux-persist";
 import storage from "redux-persist/lib/storage";
-import expireReducer from "redux-persist-expire";
 
-import userReducer from "./feature/user/userSlices";
-import loaderReducer from "./feature/loader/loaderSlice";
 import commonReducer from "./feature/common/commonSlice";
 import careerCompassProfileReducer from "./feature/career-compass/profile/profileSlice";
 import careerCompassConsentReducer from "./feature/career-compass/consent/consentSlice";
@@ -31,18 +28,9 @@ const persistConfig = {
 		"careerCompassSchool",
 		"careerCompassCounsellor",
 	],
-	transforms: [
-		expireReducer("userProfile", {
-			expireSeconds: 3600,
-			expiredState: {},
-			autoExpire: true,
-		}),
-	],
 };
 
 const rootReducer = combineReducers({
-	userProfile: userReducer,
-	loader: loaderReducer,
 	common: commonReducer,
 	careerCompassProfile: careerCompassProfileReducer,
 	careerCompassConsent: careerCompassConsentReducer,

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // API payloads are typed loosely; see edvia-career-compass/docs/API.md for the full shapes.
 export type Stream = { id: string; name: string; subjects: string; blurb?: string };
-export type ExamOverview = { streams: Stream[]; forms: Record<string, any> };
+export type ExamOverview = { streams: Stream[]; class10?: Stream | null; forms: Record<string, any> };
 export type Student = {
 	id: string;
 	name: string;
