@@ -17,9 +17,11 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import type { Loose } from "@/store/types/careerCompassTypes";
 import { resolveCompassUrl } from "@/utils/careerCompassAxiosInstance";
 
-type Section = "programs" | "you" | "medical" | "improve";
+type Section = "programs" | "streams" | "careers" | "you" | "medical" | "improve";
 const SECTION_NAMES: Record<Section, string> = {
 	programs: "Best-fit programs",
+	streams: "Class 11 streams",
+	careers: "Career paths",
 	you: "About you",
 	medical: "Medical check",
 	improve: "Improve",
@@ -50,9 +52,9 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 	const { showToast } = useToastNotification();
 	const { isAnonymous } = useAuth();
 	const { report: data, noReport, loading, error } = useAppSelector((state) => state.careerCompassReport);
-	const { today } = useAppSelector((state) => state.careerCompassProfile);
+	const { me, today } = useAppSelector((state) => state.careerCompassProfile);
 	useErrorToast(error);
-	const [section, setSection] = useState<Section>("programs");
+	const [section, setSection] = useState<Section | null>(null);
 	const [showCallRequest, setShowCallRequest] = useState(false);
 
 	useEffect(() => {
@@ -81,7 +83,17 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 
 	const report = data.report;
 	const streak = today?.streak;
-	const sections = ["programs", "you", ...(report.medical ? ["medical"] : []), "improve"] as Section[];
+	const isJunior =
+		report.stream === "G10" ||
+		Boolean(report.junior) ||
+		me?.student?.classLevel === 10 ||
+		me?.student?.stream === "G10";
+	const sections = (
+		isJunior
+			? ["streams", "careers", "you", "improve"]
+			: ["programs", "you", ...(report.medical ? ["medical"] : []), "improve"]
+	) as Section[];
+	const activeSection = section && sections.includes(section) ? section : sections[0];
 
 	const openPrintView = async () => {
 		try {
@@ -180,7 +192,7 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 							type="button"
 							onClick={() => setSection(key)}
 							className={`whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-semibold transition ${
-								key === section
+								key === activeSection
 									? "border-blue-600 bg-blue-600 text-white"
 									: "border-[#0B1020]/[0.08] bg-white text-[#5B6275] hover:bg-slate-50 hover:text-[#0B1020]"
 							}`}>
@@ -189,7 +201,145 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 					))}
 				</div>
 
-				{section === "programs" && (
+				{activeSection === "streams" && report.junior && (
+					<div>
+						<div className={card}>
+							<p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+								Recommended Class 11 Stream
+							</p>
+							<p className="mt-1 text-[22px] font-bold text-[#0B1020]">
+								{report.junior.recommendedStreamName || report.junior.recommendedStream}
+							</p>
+							{report.junior.confidence?.text && (
+								<p className="mt-1.5 text-[14px] text-[#475569]">{report.junior.confidence.text}</p>
+							)}
+							{report.junior.alsoConsider && (
+								<p className="mt-2 rounded-lg bg-blue-50 px-3.5 py-2 text-xs font-medium text-blue-900">
+									<b>Also consider:</b> {report.junior.alsoConsider}
+								</p>
+							)}
+						</div>
+
+						{(report.junior.streams || []).map((st: Loose) => (
+							<div key={st.stream} className={card}>
+								<div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+									<div>
+										<span className="mr-2 rounded-md bg-blue-600 px-2 py-0.5 text-xs font-bold text-white">
+											#{st.rank}
+										</span>
+										<span className="text-[16px] font-semibold text-[#0B1020]">{st.name}</span>
+									</div>
+									<span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">
+										{Math.round(st.score)}% fit · {st.label}
+									</span>
+								</div>
+								<ProgressBar pct={st.score} />
+								{st.facts && <p className="mt-2.5 text-sm text-[#475569]">{st.facts}</p>}
+								{Array.isArray(st.reasons) && st.reasons.length > 0 && (
+									<ul className="my-3 list-disc space-y-1 pl-5 text-sm text-[#475569]">
+										{st.reasons.slice(0, 3).map((r: string) => (
+											<li key={r}>{r}</li>
+										))}
+									</ul>
+								)}
+								{Array.isArray(st.watchOuts) && st.watchOuts[0] && (
+									<div className={note}>
+										<AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+										<span>
+											<b>Think about: </b>
+											{st.watchOuts[0]}
+										</span>
+									</div>
+								)}
+								{Array.isArray(st.careers) && st.careers.length > 0 && (
+									<div className="mt-3 flex flex-wrap gap-1.5">
+										{st.careers.slice(0, 5).map((c: Loose) => (
+											<span
+												key={c.id || c.name}
+												className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-[#0B1020]">
+												{c.name} ({Math.round(c.fit)}%)
+											</span>
+										))}
+									</div>
+								)}
+							</div>
+						))}
+
+						{Array.isArray(report.junior.subjectCheck) && report.junior.subjectCheck.length > 0 && (
+							<div className={card}>
+								<p className="mb-3 text-[16px] font-semibold text-[#0B1020]">Subject enjoyment vs aptitude</p>
+								<div className="space-y-2.5">
+									{report.junior.subjectCheck.map((row: Loose) => (
+										<div
+											key={row.subject}
+											className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2 text-sm last:border-0 last:pb-0">
+											<span className="font-semibold text-[#0B1020]">{row.subject}</span>
+											<div className="flex items-center gap-3 text-xs text-[#5B6275]">
+												{row.enjoy != null && <span>Enjoyment: {row.enjoy}/5</span>}
+												{row.skill != null && <span className="font-semibold text-blue-700">Skill: {row.skill}%</span>}
+											</div>
+											{row.note && <p className="w-full text-xs text-[#5B6275]">{row.note}</p>}
+										</div>
+									))}
+								</div>
+							</div>
+						)}
+
+						{report.junior.forParents && (
+							<div className={card}>
+								<p className="text-[16px] font-semibold text-[#0B1020]">Note for parents &amp; guardians</p>
+								<p className="mt-1.5 text-sm leading-relaxed text-[#475569]">{report.junior.forParents}</p>
+							</div>
+						)}
+					</div>
+				)}
+
+				{activeSection === "careers" && report.junior && (
+					<div>
+						{(report.junior.careers || []).map((c: Loose, idx: number) => (
+							<div key={c.id || c.name} className={card}>
+								<div className="flex items-start gap-3.5">
+									<span className="flex size-8 flex-none items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">
+										{idx + 1}
+									</span>
+									<div className="flex-1">
+										<div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+											<p className="text-[16px] font-semibold text-[#0B1020]">{c.name}</p>
+											<span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-700">
+												{Math.round(c.fit)}% fit · {c.label}
+											</span>
+										</div>
+										<ProgressBar pct={c.fit} />
+										{c.summary && <p className="mt-2.5 text-sm text-[#475569]">{c.summary}</p>}
+										{c.combos && (
+											<p className="mt-1.5 text-xs text-[#5B6275]">
+												<b>Class 11 subjects:</b> {c.combos}
+											</p>
+										)}
+										{c.after12 && (
+											<p className="mt-1 text-xs text-[#5B6275]">
+												<b>After Class 12:</b> {c.after12}
+											</p>
+										)}
+										{Array.isArray(c.leadsTo) && c.leadsTo.length > 0 && (
+											<div className="mt-2.5 flex flex-wrap gap-1.5">
+												{c.leadsTo.map((ref: Loose) => (
+													<span
+														key={ref.stream}
+														className="rounded-full bg-[#E8F1FD] px-2.5 py-0.5 text-xs font-semibold text-[#1464D0]">
+														{ref.name}
+													</span>
+												))}
+											</div>
+										)}
+									</div>
+								</div>
+							</div>
+						))}
+					</div>
+				)}
+
+				{activeSection === "programs" && !isJunior && (
 					<div>
 						{report.topPrograms.map((program: Loose, i: number) => (
 							<div key={program.programId} className={card}>
@@ -243,7 +393,7 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 					</div>
 				)}
 
-				{section === "you" && (
+				{activeSection === "you" && (
 					<div>
 						<div className={card}>
 							<div className="flex items-center justify-between">
@@ -295,7 +445,7 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 					</div>
 				)}
 
-				{section === "medical" && report.medical && (
+				{activeSection === "medical" && !isJunior && report.medical && (
 					<div>
 						<div className={card}>
 							<p className="text-[16px] font-semibold text-[#0B1020]">MBBS reality check</p>
@@ -335,7 +485,7 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 					</div>
 				)}
 
-				{section === "improve" && (
+				{activeSection === "improve" && (
 					<div>
 						{report.plan.gaps.length ? (
 							report.plan.gaps.map((gap: Loose) => (
@@ -380,7 +530,9 @@ const ReportView = ({ attemptId }: { attemptId?: string }) => {
 						<div className={card}>
 							<p className="text-[16px] font-semibold text-[#0B1020]">Talk to a counsellor</p>
 							<p className="mt-1 mb-3 text-[15px] text-[#0B1020]">
-								Want help choosing a program or applying? An Edvia counsellor can go through this report with you.
+								{isJunior
+									? "Want help choosing your Class 11 stream? An Edvia counsellor can walk through this report with you and your parents."
+									: "Want help choosing a program or applying? An Edvia counsellor can go through this report with you."}
 							</p>
 							<button type="button" onClick={() => setShowCallRequest(true)} className={primaryButton}>
 								Request a call

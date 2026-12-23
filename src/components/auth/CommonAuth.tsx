@@ -154,7 +154,7 @@ export default function CommonAuth({ onClose, setShow, initialTab = "login", mod
 				<p className="mt-1 text-[14px] text-[#5B6275]">
 					{method === "phone"
 						? "Students can sign in quickly with a 6-digit OTP."
-						: "Use your Edvia email for students, schools, or counsellors."}
+						: "Use your Edvia email for students or counsellors."}
 				</p>
 			</div>
 

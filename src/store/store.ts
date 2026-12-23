@@ -10,7 +10,6 @@ import careerCompassExamReducer from "./feature/career-compass/exam/examSlice";
 import careerCompassReportReducer from "./feature/career-compass/report/reportSlice";
 import careerCompassProgramsReducer from "./feature/career-compass/programs/programsSlice";
 import careerCompassLearnReducer from "./feature/career-compass/learn/learnSlice";
-import careerCompassSchoolReducer from "./feature/career-compass/school/schoolSlice";
 import careerCompassCounsellorReducer from "./feature/career-compass/counsellor/counsellorSlice";
 
 const persistConfig = {
@@ -25,7 +24,6 @@ const persistConfig = {
 		"careerCompassReport",
 		"careerCompassPrograms",
 		"careerCompassLearn",
-		"careerCompassSchool",
 		"careerCompassCounsellor",
 	],
 };
@@ -38,7 +36,6 @@ const rootReducer = combineReducers({
 	careerCompassReport: careerCompassReportReducer,
 	careerCompassPrograms: careerCompassProgramsReducer,
 	careerCompassLearn: careerCompassLearnReducer,
-	careerCompassSchool: careerCompassSchoolReducer,
 	careerCompassCounsellor: careerCompassCounsellorReducer,
 });
 

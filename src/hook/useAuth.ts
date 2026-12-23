@@ -35,7 +35,6 @@ export interface UserDetails {
 	phone: string;
 	phoneNumberVerified?: boolean;
 	role: string;
-	schoolName?: string;
 	createdAt?: string;
 	updatedAt?: string;
 }

@@ -26,7 +26,11 @@ export const createProfile = createAsyncThunk<
 		dateOfBirth: string;
 		classLevel: number;
 		stream: string;
+		gradeYear?: string;
 		phone?: string;
+		institutionName?: string;
+		fatherName?: string;
+		fatherContact?: string;
 		schoolToken?: string;
 		acceptTerms: boolean;
 	},

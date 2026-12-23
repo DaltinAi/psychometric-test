@@ -5,8 +5,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, FileBarChart2, Flame, GraduationCap, Home } from "lucide-react";
 import { useAuth } from "@/hook/useAuth";
+import { useAppSelector } from "@/store/hooks";
 
-const NAV_ITEMS = [
+const ALL_NAV_ITEMS = [
 	{ key: "home", href: "/home", icon: Home, label: "Home" },
 	{ key: "today", href: "/today", icon: Flame, label: "Today" },
 	{ key: "report", href: "/report", icon: FileBarChart2, label: "Report" },
@@ -28,6 +29,10 @@ function getActiveKey(pathname: string): string | null {
 export default function CareerCompassShell({ children }: { children: ReactNode }) {
 	const pathname = usePathname() || "";
 	const { isAnonymous } = useAuth();
+	const student = useAppSelector((state) => state.careerCompassProfile.me?.student);
+	const isClass10 = student?.classLevel === 10 || student?.stream === "G10";
+
+	const navItems = isClass10 ? ALL_NAV_ITEMS.filter((item) => item.key !== "programs") : ALL_NAV_ITEMS;
 
 	const showStudentNav =
 		!isAnonymous && STUDENT_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -47,7 +52,7 @@ export default function CareerCompassShell({ children }: { children: ReactNode }
 						Student Menu
 					</p>
 					<nav aria-label="Student navigation" className="flex flex-col gap-1">
-						{NAV_ITEMS.map((item) => {
+						{navItems.map((item) => {
 							const Icon = item.icon;
 							const isActive = item.key === activeKey;
 							return (
@@ -75,7 +80,7 @@ export default function CareerCompassShell({ children }: { children: ReactNode }
 			<nav
 				aria-label="Mobile navigation"
 				className="no-print fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 flex justify-around rounded-2xl border border-[#0B1020]/[0.1] bg-white/95 px-1.5 py-1.5 shadow-[0_12px_32px_-8px_rgba(11,16,32,0.18)] backdrop-blur-md md:hidden">
-				{NAV_ITEMS.map((item) => {
+				{navItems.map((item) => {
 					const Icon = item.icon;
 					const isActive = item.key === activeKey;
 					return (

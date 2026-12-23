@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SlideUpModal from "@/components/common/SlideUpModal";
 import useToastNotification from "@/hook/useToastNotification";
 import { redeemSchoolCode } from "@/store/feature/career-compass/profile/profileApi";
@@ -12,11 +12,20 @@ const RedeemModal = ({ onClose, onDone }: { onClose: () => void; onDone: () => v
 	const [code, setCode] = useState("");
 	const [loading, setLoading] = useState(false);
 
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		const fromStorage = window.sessionStorage.getItem("edvia_invite_school_code")?.trim();
+		if (fromStorage) setCode(fromStorage.toUpperCase());
+	}, []);
+
 	const handleSubmit = async (event: React.FormEvent) => {
 		event.preventDefault();
 		setLoading(true);
 		try {
 			await dispatch(redeemSchoolCode({ code })).unwrap();
+			if (typeof window !== "undefined") {
+				window.sessionStorage.removeItem("edvia_invite_school_code");
+			}
 			showToast("School code applied.", "success");
 			onDone();
 		} catch (error) {

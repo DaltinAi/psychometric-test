@@ -1,8 +1,10 @@
 "use client";
 import Link from "next/link";
 import { use, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Loading from "@/components/common/Loading";
 import CareerCompassTabs from "@/components/career-compass/CareerCompassTabs";
+import { useAuth } from "@/hook/useAuth";
 import { getMyProgramMatch, getProgram } from "@/store/feature/career-compass/programs/programsApi";
 import useErrorToast from "@/hook/useErrorToast";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -23,17 +25,27 @@ const TextOrList = ({ value }: { value: string | string[] }) =>
 export default function CareerCompassProgram({ params }: { params: Promise<{ id: string }> }) {
 	const { id } = use(params);
 	const dispatch = useAppDispatch();
-	const hasProfile = useAppSelector((state) => !!state.careerCompassProfile.me);
+	const router = useRouter();
+	const { isAnonymous } = useAuth();
+	const me = useAppSelector((state) => state.careerCompassProfile.me);
+	const hasProfile = !!me;
+	const isClass10 = !isAnonymous && (me?.student?.classLevel === 10 || me?.student?.stream === "G10");
 	const { program, myMatch, error } = useAppSelector((state) => state.careerCompassPrograms);
 	useErrorToast(error);
 
 	useEffect(() => {
+		if (isClass10) {
+			router.replace("/home");
+			return;
+		}
 		dispatch(getProgram(id));
-	}, [id, dispatch]);
+	}, [id, isClass10, dispatch, router]);
 
 	useEffect(() => {
-		if (hasProfile) dispatch(getMyProgramMatch(id));
-	}, [id, hasProfile, dispatch]);
+		if (hasProfile && !isClass10) dispatch(getMyProgramMatch(id));
+	}, [id, hasProfile, isClass10, dispatch]);
+
+	if (isClass10) return <Loading />;
 
 	// Errors are shown as a toast (useErrorToast); the Back bar stays on screen.
 	if (error) return null;

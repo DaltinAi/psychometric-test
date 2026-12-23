@@ -16,7 +16,7 @@ const timeAgo = (iso: string) => {
 	return days < 30 ? `${days}d ago` : new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 };
 
-/** In-app notification bell for signed-in users (students and school admins). */
+/** In-app notification bell for signed-in students. */
 const NotificationBell = () => {
 	const router = useRouter();
 	const [open, setOpen] = useState(false);

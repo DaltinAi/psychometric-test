@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import Loading from "@/components/common/Loading";
 import CareerCompassTabs from "@/components/career-compass/CareerCompassTabs";
 import { useAuth } from "@/hook/useAuth";
@@ -11,6 +12,7 @@ import type { Loose } from "@/store/types/careerCompassTypes";
 
 export default function CareerCompassPrograms() {
 	const dispatch = useAppDispatch();
+	const router = useRouter();
 	const { isAnonymous, loading: authLoading } = useAuth();
 	const { me, meLoading } = useAppSelector((state) => state.careerCompassProfile);
 	const { programs, categories, error } = useAppSelector((state) => state.careerCompassPrograms);
@@ -18,12 +20,21 @@ export default function CareerCompassPrograms() {
 	const [category, setCategory] = useState("All");
 	const [search, setSearch] = useState("");
 
-	// Signed-in students see programs for their stream; everyone else sees all.
 	const stream = me?.student?.stream;
+	const isClass10 = !isAnonymous && (me?.student?.classLevel === 10 || stream === "G10");
+
 	useEffect(() => {
 		if (authLoading || meLoading) return;
+		if (isClass10) {
+			router.replace("/home");
+			return;
+		}
 		dispatch(getPrograms(isAnonymous ? undefined : stream));
-	}, [authLoading, meLoading, isAnonymous, stream, dispatch]);
+	}, [authLoading, meLoading, isAnonymous, isClass10, stream, dispatch, router]);
+
+	if (isClass10) {
+		return <Loading />;
+	}
 
 	// Errors are shown as a toast (useErrorToast); the Back bar stays on screen.
 	if (error) return null;

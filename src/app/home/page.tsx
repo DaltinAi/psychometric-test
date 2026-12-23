@@ -106,6 +106,7 @@ export default function CareerCompassHome() {
 	const student = me.student;
 	const form = overview.forms[student.stream];
 	const streamName = overview.streams.find((s) => s.id === student.stream)?.name ?? student.stream;
+	const isClass10 = student.classLevel === 10 || student.stream === "G10";
 	const hasFull = doneAttempts.some((a) => a.kind === "full");
 	const sampleOnly = student.entitlement.plan === "sample_only";
 	const firstName = student.name.split(" ")[0];
@@ -221,10 +222,12 @@ export default function CareerCompassHome() {
 									Assessment Complete
 								</span>
 								<h2 className="mt-3 text-[20px] font-bold text-[#0B1020] sm:text-[22px]">
-									Your career fit report is ready
+									{isClass10 ? "Your Class 11 stream report is ready" : "Your career fit report is ready"}
 								</h2>
 								<p className="mt-1 text-sm text-[#5B6275]">
-									Explore your top-matched college degrees, strengths, and daily skill plan.
+									{isClass10
+										? "Explore your recommended Class 11 streams, career families, strengths, and daily skill plan."
+										: "Explore your top-matched college degrees, strengths, and daily skill plan."}
 								</p>
 							</div>
 							<div className="flex flex-wrap gap-2.5">
@@ -232,10 +235,12 @@ export default function CareerCompassHome() {
 									<Compass className="h-4 w-4" />
 									Open my report
 								</Link>
-								<Link href="/programs" className={outlineButton}>
-									<GraduationCap className="h-4 w-4" />
-									Programs
-								</Link>
+								{!isClass10 && (
+									<Link href="/programs" className={outlineButton}>
+										<GraduationCap className="h-4 w-4" />
+										Programs
+									</Link>
+								)}
 							</div>
 						</div>
 					) : (
@@ -245,7 +250,7 @@ export default function CareerCompassHome() {
 								Step 1 · Take your assessment
 							</span>
 							<h2 className="mt-3 text-[20px] font-bold text-[#0B1020] sm:text-[24px]">
-								Ready to discover your best-fit courses?
+								{isClass10 ? "Ready to find your best-fit Class 11 stream?" : "Ready to discover your best-fit courses?"}
 							</h2>
 							<p className="mt-1.5 max-w-[600px] text-sm leading-[22px] text-[#5B6275]">
 								{form.full.items} questions across {form.full.sittings.length} short sittings. Part 1 has no timer and no
@@ -275,7 +280,7 @@ export default function CareerCompassHome() {
 							<div className="mt-6 grid gap-2.5 border-t border-blue-100 pt-5 sm:grid-cols-3">
 								{[
 									["1. Complete the exam", "Pause & resume anytime"],
-									["2. Unlock your report", "Ranked degrees & fit %"],
+									["2. Unlock your report", isClass10 ? "Class 11 streams & career paths" : "Ranked degrees & fit %"],
 									["3. Build your streak", "5 min/day skill boost"],
 								].map(([title, sub]) => (
 									<div key={title} className="rounded-lg bg-white/80 p-3 text-xs">

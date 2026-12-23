@@ -12,9 +12,14 @@ import { useAppDispatch } from "@/store/hooks";
 import UserAvatar from "./UserAvatar";
 import NotificationBell from "./NotificationBell";
 
+const SCHOOL_APP_URL = (
+	process.env.NEXT_PUBLIC_SCHOOL_APP_URL ||
+	(process.env.NODE_ENV === "development" ? "http://localhost:3001" : "")
+).replace(/\/$/, "");
+
 const NAV_ITEMS = [
 	{ label: "Home", href: "/" },
-	{ label: "For Schools", href: "/school" },
+	...(SCHOOL_APP_URL ? [{ label: "For Schools", href: SCHOOL_APP_URL, external: true }] : []),
 ] as const;
 
 const navLinkClass = (active: boolean) =>
@@ -49,11 +54,7 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 	const accountName = userDetails?.firstName
 		? userDetails.firstName
 		: userDetails?.phone || "User";
-	// edvia-auth-service user_type is capitalised ("School"); school admins may also hold a "Student" type.
-	const isSchoolUser = !isAnonymous && ["school", "school_admin", "schooladmin"].includes(userDetails?.role?.toLowerCase() ?? "");
-	// School users reach /school through the dashboard link instead.
-	const visibleNavItems = NAV_ITEMS.filter((item) => item.href !== "/school" || !isSchoolUser);
-	const dashboardHref = isSchoolUser ? "/school" : "/home";
+	const dashboardHref = "/home";
 
 	const isActive = (href: string) => {
 		if (href === "/") return pathname === "/";
@@ -82,14 +83,20 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 					</Link>
 
 					<nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-						{visibleNavItems.map((item) => (
-							<Link
-								key={item.label}
-								href={item.href}
-								className={navLinkClass(isActive(item.href))}>
-								{item.label}
-							</Link>
-						))}
+						{NAV_ITEMS.map((item) =>
+							"external" in item && item.external ? (
+								<a key={item.label} href={item.href} className={navLinkClass(false)}>
+									{item.label}
+								</a>
+							) : (
+								<Link
+									key={item.label}
+									href={item.href}
+									className={navLinkClass(isActive(item.href))}>
+									{item.label}
+								</Link>
+							),
+						)}
 
 						{!isAnonymous && (
 							<Link
@@ -155,18 +162,28 @@ const CommonNavbar = ({ spacer = false }: { spacer?: boolean }) => {
 				{mobileOpen && (
 					<div className="border-t border-[#0B102014] bg-white px-5 py-4 md:hidden">
 						<nav aria-label="Mobile" className="flex flex-col gap-1">
-							{visibleNavItems.map((item) => (
-								<Link
-									key={item.label}
-									href={item.href}
-									onClick={closeMobile}
-									className={`rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-slate-100 ${isActive(item.href)
-										? "bg-blue-50 font-semibold text-blue-700"
-										: "font-medium text-[#0B1020]"
-										}`}>
-									{item.label}
-								</Link>
-							))}
+							{NAV_ITEMS.map((item) =>
+								"external" in item && item.external ? (
+									<a
+										key={item.label}
+										href={item.href}
+										onClick={closeMobile}
+										className="rounded-md px-3 py-2.5 text-sm font-medium text-[#0B1020] transition-colors hover:bg-slate-100">
+										{item.label}
+									</a>
+								) : (
+									<Link
+										key={item.label}
+										href={item.href}
+										onClick={closeMobile}
+										className={`rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-slate-100 ${isActive(item.href)
+											? "bg-blue-50 font-semibold text-blue-700"
+											: "font-medium text-[#0B1020]"
+											}`}>
+										{item.label}
+									</Link>
+								),
+							)}
 
 							{!isAnonymous && (
 								<Link

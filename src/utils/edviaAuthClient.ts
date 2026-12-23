@@ -140,6 +140,9 @@ export const restoreSession = async (): Promise<EdviaSessionSnapshot> => {
 };
 
 export const getAccessToken = async (opts?: { forceRefresh?: boolean }): Promise<string | null> => {
+	if (refreshPromise) {
+		await refreshPromise;
+	}
 	if (!opts?.forceRefresh && accessToken && Date.now() < expiresAtMs - EXPIRY_SKEW_MS) {
 		return accessToken;
 	}

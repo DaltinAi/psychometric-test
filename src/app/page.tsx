@@ -170,10 +170,16 @@ export default function CareerCompassLanding() {
 	const [showMiniResult, setShowMiniResult] = useState(false);
 	const [classTab, setClassTab] = useState<"10" | "11-12">("11-12");
 	const [openFaq, setOpenFaq] = useState<number | null>(0);
+	const [inviteCode, setInviteCode] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (!overview) dispatch(getExamOverview());
 	}, [overview, dispatch]);
+
+	useEffect(() => {
+		const code = new URLSearchParams(window.location.search).get("code")?.trim();
+		if (code) setInviteCode(code.toUpperCase());
+	}, []);
 
 	const handleStart = (sample: boolean) => {
 		if (sample) {
@@ -226,6 +232,18 @@ export default function CareerCompassLanding() {
 
 	return (
 		<div className="bg-white text-[#0B1020]">
+			{inviteCode && (
+				<div className="border-b border-emerald-200 bg-emerald-50 px-5 py-3 text-center text-sm text-emerald-900">
+					Your school invite code <b className="font-mono">{inviteCode}</b> is ready — click{" "}
+					<button
+						type="button"
+						onClick={() => handleStart(false)}
+						className="font-semibold text-emerald-800 underline">
+						{isAnonymous ? "Start full exam" : "Open my dashboard"}
+					</button>{" "}
+					to register and unlock the full assessment for free.
+				</div>
+			)}
 			{/* ─── Hero ───────────────────────────────────────────────────────────── */}
 			<section className="relative overflow-hidden border-b border-[#0B1020]/[0.08] bg-gradient-to-b from-[#EFF5FF] via-white to-white">
 				<div className="mx-auto grid max-w-[1140px] items-center gap-10 px-5 py-12 md:grid-cols-[1.15fr_1fr] md:py-20">
